@@ -5,8 +5,17 @@
 const BASE_URL = import.meta.env.VITE_API_BASE_URL || "/api";
 
 function isProtectedRoute(path, method) {
-  if (["POST", "PUT", "DELETE", "PATCH"].includes(method)) return true;
-  return path.includes("/vote") || path.includes("/my-vote");
+  // Routes that require authentication
+  if (["POST", "PUT", "DELETE", "PATCH"].includes(method)) {
+    return true;
+  }
+
+  // Protected GET routes
+  return (
+    path.includes("/vote") ||
+    path.includes("/my-vote") ||
+    path.includes("/my-projects")
+  );
 }
 
 async function request(path, options = {}) {

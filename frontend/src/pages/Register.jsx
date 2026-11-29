@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { useNavigate, Link, useLocation } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
+import SocialButtons from "../components/SocialButtons";
 
 export default function Register() {
   const [name, setName] = useState("");
@@ -30,7 +31,7 @@ export default function Register() {
         localStorage.setItem("token", data.token);
         if (data.user) localStorage.setItem("user", JSON.stringify(data.user));
         window.dispatchEvent(new Event("auth-change"));
-        navigate({ replace: true});
+        navigate("/", { replace: true });
       } else {
         alert("Account created! Please log in.");
         navigate("/login");
@@ -83,6 +84,8 @@ export default function Register() {
             {loading ? "Creating Account..." : "Register"}
           </button>
         </form>
+
+        <SocialButtons next="/" />
 
         <p className="text-muted mt-3 mb-0 text-center">
           Already have an account? <Link to="/login">Log in here</Link>

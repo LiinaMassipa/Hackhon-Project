@@ -1,52 +1,78 @@
-import { Link } from "react-router-dom";
-
-function readStoredUser() {
-  try {
-    return JSON.parse(localStorage.getItem("user")) || null;
-  } catch {
-    return null;
-  }
-}
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import ProfileSettingsModal from "../components/ProfileSettingsModal";
 
 export default function Profile() {
-  const user = readStoredUser();
-  const displayName = user?.name?.trim() || "Showcase Member";
-  const initial = displayName.charAt(0).toUpperCase();
+  const navigate = useNavigate();
+  const user = JSON.parse(localStorage.getItem("user"));
+  const [showSettings, setShowSettings] = useState(false);
 
   return (
-    <section className="container my-5">
-      <div className="sg-form-card sg-profile-header">
-        <div className="d-flex flex-column flex-md-row align-items-md-center gap-4">
-          <div className="sg-profile-avatar" aria-hidden="true">
-            {initial}
-          </div>
-          <div className="flex-grow-1">
-            <h1 className="h3 mb-1">{displayName}</h1>
-            {user?.email && <p className="text-muted mb-0">{user.email}</p>}
+    <>
+      <div className="container py-5">
+
+      {/* Profile Header */}
+      <div className="text-center mb-5">
+        <div
+          className="rounded-circle bg-light border mx-auto mb-3 d-flex align-items-center justify-content-center"
+          style={{ width: "120px", height: "120px", fontSize: "50px" }}
+        >
+          👤
+        </div>
+
+        <h2>{user?.name || "User"}</h2>
+
+        <p className="text-muted">
+          {user?.email || "No email available"}
+        </p>
+
+        <button className="sg-btn-primary" onClick={() => navigate("/profile/edit")}>
+          Edit Profile
+        </button>
+      </div>
+
+      {/* My Projects */}
+      <div className="card shadow-sm mb-4">
+        <div className="card-body">
+          <h4 className="mb-3">📁 My Projects</h4>
+
+          <p className="text-muted">
+            Projects you have uploaded will appear here.
+          </p>
+
+          <button className="btn btn-outline-primary">
+            View My Projects
+          </button>
+        </div>
+      </div>
+
+      {/* Settings */}
+      <div className="card shadow-sm">
+        <div className="card-body">
+          <h4 className="mb-3">⚙️ Settings</h4>
+
+          <div className="list-group">
+            <button
+              className="list-group-item list-group-item-action"
+              onClick={() => setShowSettings(true)}
+            >
+              Profile Settings
+            </button>
+
+            <button className="list-group-item list-group-item-action">
+              Account Settings
+            </button>
           </div>
         </div>
       </div>
 
-      <div className="sg-form-card mt-4">
-        <h2 className="h5">Your profile</h2>
-        <p className="text-muted mb-4">
-          {user ? (
-            "This profile is read-only. Account settings aren't available yet."
-          ) : (
-            <>
-              <Link to="/login">Log in</Link> to view your account details.
-            </>
-          )}
-        </p>
-        <div className="d-flex flex-wrap gap-3">
-          <Link to="/gallery" className="sg-btn-primary">
-            Explore projects
-          </Link>
-          <Link to="/submit" className="sg-btn-outline-light">
-            Submit a project
-          </Link>
-        </div>
-      </div>
-    </section>
+    </div>
+
+      {/* Profile Settings Modal */}
+      <ProfileSettingsModal
+        open={showSettings}
+        onClose={() => setShowSettings(false)}
+      />
+    </>
   );
 }

@@ -610,39 +610,49 @@ a {
     font-size: 1.2rem;
   }
 }
-
 /* ==========================================================================
-   Profile page
+   Social sign-in buttons + "or" divider (Login / Register)
    ========================================================================== */
 
-.sg-profile-avatar {
-  width: 84px;
-  height: 84px;
-  border-radius: 50%;
-  background: var(--sg-accent);
-  color: var(--sg-white);
+.sg-divider {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 1.25rem 0 1rem;
+  color: var(--sg-text-muted);
+  font-size: 0.85rem;
+}
+
+.sg-divider::before,
+.sg-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--sg-border);
+}
+
+.sg-social-btn {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-weight: 700;
-  font-size: 2.2rem;
-  flex-shrink: 0;
-}
-
-.sg-profile-stat {
-  font-size: 1.6rem;
-  font-weight: 700;
-  color: var(--sg-text-dark);
-  line-height: 1.1;
-}
-
-.nav-pills .nav-link {
+  gap: 0.6rem;
+  padding: 0.6rem 1rem;
+  border: 1px solid var(--sg-border);
+  border-radius: var(--sg-radius-md);
+  background: var(--sg-white);
   color: var(--sg-text-dark);
   font-weight: 600;
-  border-radius: 10px;
+  text-decoration: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
 }
 
-.nav-pills .nav-link.active {
-  background: var(--sg-accent);
-  color: var(--sg-white);
+.sg-social-btn:hover {
+  border-color: var(--sg-accent);
+  box-shadow: var(--sg-shadow-soft);
+  color: var(--sg-text-dark);
+  transform: translateY(-1px);
+}
+
+.sg-social-btn .bi {
+  font-size: 1.1rem;
 }
