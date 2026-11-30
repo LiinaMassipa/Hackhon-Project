@@ -1,0 +1,79 @@
+import { Routes, Route, Navigate } from "react-router-dom";
+import Navbar from "./components/Navbar";
+import Footer from "./components/Footer";
+import ProtectedRoute from "./components/ProtectedRoute";
+import Home from "./pages/Home";
+import Gallery from "./pages/Gallery";
+import ProjectDetails from "./pages/ProjectDetails";
+import SubmitProject from "./pages/SubmitProject";
+import Leaderboard from "./pages/Leaderboard";
+import Login from "./pages/Login";
+import Register from "./pages/Register";
+import ForgotPassword from "./pages/ForgotPassword";
+import ResetPassword from "./pages/ResetPassword";
+import AuthCallback from "./pages/AuthCallback";
+import Profile from "./pages/Profile";
+import EditProfile from "./pages/EditProfile";
+import MyProjects from "./pages/MyProjects";
+import AccountSettings from "./pages/AccountSettings";
+import NotFound from "./pages/NotFound";
+
+
+export default function App() {
+
+  return (
+    <div className="d-flex flex-column min-vh-100">
+      <Navbar />
+      <main className="flex-grow-1">
+    <Routes>
+  {/* Public routes */}
+  <Route path="/" element={<Home />} />
+  <Route path="/gallery" element={<Gallery />} />
+  <Route path="/projects/:id" element={<ProjectDetails />} />
+  <Route path="/leaderboard" element={<Leaderboard />} />
+  <Route path="/login" element={<Login />} />
+  <Route path="/register" element={<Register />} />
+  <Route path="/forgot-password" element={<ForgotPassword />} />
+  <Route path="/reset-password" element={<ResetPassword />} />
+  <Route path="/auth/callback" element={<AuthCallback />} />
+
+  {/* Protected route */}
+  <Route
+    path="/submit"
+    element={
+      <ProtectedRoute>
+        <SubmitProject />
+      </ProtectedRoute>
+    }
+  />
+
+  <Route
+  path="/profile"
+  element={
+    <ProtectedRoute>
+      <Profile />
+    </ProtectedRoute>
+  }
+/>
+
+  <Route
+    path="/profile/edit"
+    element={
+      <ProtectedRoute>
+        <EditProfile />
+      </ProtectedRoute>
+    }
+  />
+
+  <Route path="/profile/projects" element={<ProtectedRoute><MyProjects /></ProtectedRoute>} />
+  <Route path="/profile/account" element={<ProtectedRoute><AccountSettings /></ProtectedRoute>} />
+
+  {/* 404 */}
+  <Route path="*" element={<NotFound />} />
+</Routes>  
+      </main>
+      <Footer />
+    </div>
+  );
+}
+
