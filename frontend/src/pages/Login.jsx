@@ -32,13 +32,8 @@ export default function Login() {
       }
 
       if (data.token) {
-<<<<<<< HEAD
-        localStorage.setItem("token", data.token);
-        if (data.user) localStorage.setItem("user", JSON.stringify(data.user));
-=======
         sessionStorage.setItem("token", data.token);
         if (data.user) sessionStorage.setItem("user", JSON.stringify(data.user));
->>>>>>> 3d42156868fe9becd21f4348e4f5515f4d6b8990
         window.dispatchEvent(new Event("auth-change"));
         navigate(from, { replace: true});
       } else {
