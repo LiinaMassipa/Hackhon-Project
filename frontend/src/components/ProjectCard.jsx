@@ -1,4 +1,8 @@
 import { Link } from "react-router-dom";
+<<<<<<< HEAD
+=======
+import { getAssetUrl } from "../api/assets";
+>>>>>>> 3d42156868fe9becd21f4348e4f5515f4d6b8990
 
 const BADGE_CLASS = {
   react: "sg-badge-react",
@@ -22,7 +26,11 @@ export default function ProjectCard({ project = {} }) {
 
   // Normalize tech stack (DB uses techInput, mock used tech)
   let techList = [];
+<<<<<<< HEAD
   const rawTech = project.techInput || project.tech;
+=======
+  const rawTech = project.tech || project.techInput || project.tech_stack;
+>>>>>>> 3d42156868fe9becd21f4348e4f5515f4d6b8990
   if (Array.isArray(rawTech)) {
     techList = rawTech;
   } else if (typeof rawTech === "string") {
@@ -36,6 +44,7 @@ export default function ProjectCard({ project = {} }) {
 
   // Image URL normalization
   const rawImage = project.image || project.image_url;
+<<<<<<< HEAD
   let imageUrl = null;
   if (rawImage) {
     if (rawImage.startsWith("http")) {
@@ -46,6 +55,9 @@ export default function ProjectCard({ project = {} }) {
       imageUrl = rawImage;
     }
   }
+=======
+  const imageUrl = getAssetUrl(rawImage);
+>>>>>>> 3d42156868fe9becd21f4348e4f5515f4d6b8990
 
 return (
     <Link to={`/projects/${project.id || project._id}`} className="text-decoration-none">

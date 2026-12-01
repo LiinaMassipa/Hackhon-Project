@@ -2,6 +2,10 @@ import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { ErrorState } from "../components/StateBlocks";
 import { projectsApi } from "../api/api";
+<<<<<<< HEAD
+=======
+import { getAssetUrl } from "../api/assets";
+>>>>>>> 3d42156868fe9becd21f4348e4f5515f4d6b8990
 
 export default function ProjectDetails() {
   const { id } = useParams();
@@ -29,7 +33,11 @@ export default function ProjectDetails() {
       });
 
        // Check if the current user already voted
+<<<<<<< HEAD
   const token = localStorage.getItem("token");
+=======
+  const token = sessionStorage.getItem("token");
+>>>>>>> 3d42156868fe9becd21f4348e4f5515f4d6b8990
   if (token) {
     projectsApi
       .getMyVote(id)
@@ -101,7 +109,11 @@ export default function ProjectDetails() {
 
   // Safe Tech Stack Normalization (DB uses techInput)
   let techList = [];
+<<<<<<< HEAD
   const rawTech = project.techInput || project.tech;
+=======
+  const rawTech = project.tech || project.techInput || project.tech_stack;
+>>>>>>> 3d42156868fe9becd21f4348e4f5515f4d6b8990
   if (Array.isArray(rawTech)) {
     techList = rawTech;
   } else if (typeof rawTech === "string") {
@@ -115,6 +127,7 @@ export default function ProjectDetails() {
 
   // Image Normalization
   const rawImage = project.image || project.image_url;
+<<<<<<< HEAD
   let imageUrl = null;
   if (rawImage) {
     if (rawImage.startsWith("http")) {
@@ -125,6 +138,9 @@ export default function ProjectDetails() {
       imageUrl = rawImage;
     }
   }
+=======
+  const imageUrl = getAssetUrl(rawImage);
+>>>>>>> 3d42156868fe9becd21f4348e4f5515f4d6b8990
 
   // Links (DB uses github_url, demo_url)
   const githubUrl = project.github_url || project.github;

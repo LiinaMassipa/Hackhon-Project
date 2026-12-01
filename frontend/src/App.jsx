@@ -14,6 +14,11 @@ import ResetPassword from "./pages/ResetPassword";
 import AuthCallback from "./pages/AuthCallback";
 import Profile from "./pages/Profile";
 import EditProfile from "./pages/EditProfile";
+<<<<<<< HEAD
+=======
+import MyProjects from "./pages/MyProjects";
+import AccountSettings from "./pages/AccountSettings";
+>>>>>>> 3d42156868fe9becd21f4348e4f5515f4d6b8990
 import NotFound from "./pages/NotFound";
 
 
@@ -63,6 +68,12 @@ export default function App() {
     }
   />
 
+<<<<<<< HEAD
+=======
+  <Route path="/profile/projects" element={<ProtectedRoute><MyProjects /></ProtectedRoute>} />
+  <Route path="/profile/account" element={<ProtectedRoute><AccountSettings /></ProtectedRoute>} />
+
+>>>>>>> 3d42156868fe9becd21f4348e4f5515f4d6b8990
   {/* 404 */}
   <Route path="*" element={<NotFound />} />
 </Routes>  

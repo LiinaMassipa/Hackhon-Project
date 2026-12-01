@@ -1,4 +1,8 @@
+<<<<<<< HEAD
 import { useEffect, useState } from "react";
+=======
+import { useEffect, useRef, useState } from "react";
+>>>>>>> 3d42156868fe9becd21f4348e4f5515f4d6b8990
 import { useNavigate, Link } from "react-router-dom";
 
 // Landing page after Google/GitHub sign-in. The backend redirects here with the
@@ -6,8 +10,16 @@ import { useNavigate, Link } from "react-router-dom";
 export default function AuthCallback() {
   const navigate = useNavigate();
   const [error, setError] = useState("");
+<<<<<<< HEAD
 
   useEffect(() => {
+=======
+  const started = useRef(false);
+
+  useEffect(() => {
+    if (started.current) return;
+    started.current = true;
+>>>>>>> 3d42156868fe9becd21f4348e4f5515f4d6b8990
     const params = new URLSearchParams(window.location.hash.slice(1));
     const token = params.get("token");
     const next = params.get("next");
@@ -27,8 +39,13 @@ export default function AuthCallback() {
         const data = await res.json();
         if (!res.ok || !data.user) throw new Error(data.error || "Sign-in failed.");
 
+<<<<<<< HEAD
         localStorage.setItem("token", token);
         localStorage.setItem("user", JSON.stringify(data.user));
+=======
+        sessionStorage.setItem("token", token);
+        sessionStorage.setItem("user", JSON.stringify(data.user));
+>>>>>>> 3d42156868fe9becd21f4348e4f5515f4d6b8990
         window.dispatchEvent(new Event("auth-change"));
         navigate(destination, { replace: true });
       })

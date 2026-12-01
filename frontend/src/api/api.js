@@ -15,12 +15,20 @@ function isProtectedRoute(path, method) {
   return (
     path.includes("/vote") ||
     path.includes("/my-vote") ||
+<<<<<<< HEAD
     path.includes("/my-projects")
+=======
+    path.includes("/my-projects") || path === "/auth/me" || path === "/auth/profile"
+>>>>>>> 3d42156868fe9becd21f4348e4f5515f4d6b8990
   );
 }
 
 async function request(path, options = {}) {
+<<<<<<< HEAD
   const token = localStorage.getItem("token");
+=======
+  const token = sessionStorage.getItem("token");
+>>>>>>> 3d42156868fe9becd21f4348e4f5515f4d6b8990
   const headers = {};
 
   const method = options.method || "GET";
@@ -70,6 +78,10 @@ export const projectsApi = {
   },
   get: (id) => request(`/projects/${id}`, { method: "GET" }),
   getMyVote: (id) => request(`/projects/${id}/my-vote`, { method: "GET" }),
+<<<<<<< HEAD
+=======
+  mine: () => request("/projects/my-projects", { method: "GET" }),
+>>>>>>> 3d42156868fe9becd21f4348e4f5515f4d6b8990
 
  rankings: () => request("/projects/rankings", { method: "GET" }),
 
@@ -95,4 +107,17 @@ export const projectsApi = {
       method: "POST",
       body: JSON.stringify({ rating }),
     }),
+<<<<<<< HEAD
 };
+=======
+};
+
+export const authApi = {
+  updateProfile: (payload) => request("/auth/profile", {
+    method: "PATCH",
+    body: payload instanceof FormData ? payload : JSON.stringify(payload),
+  }),
+  getProfile: () => request("/auth/profile", { method: "GET" }),
+  changePassword: (payload) => request("/auth/change-password", { method: "PATCH", body: JSON.stringify(payload) }),
+};
+>>>>>>> 3d42156868fe9becd21f4348e4f5515f4d6b8990

@@ -5,15 +5,26 @@ export default function Navbar() {
   const navigate = useNavigate();
   const [user, setUser] = useState(null);
   const [isAuthenticated, setIsAuthenticated] = useState(
+<<<<<<< HEAD
     !!localStorage.getItem("token")
+=======
+    !!sessionStorage.getItem("token")
+>>>>>>> 3d42156868fe9becd21f4348e4f5515f4d6b8990
   );
 
   useEffect(() => {
     const syncAuth = () => {
+<<<<<<< HEAD
       const token = localStorage.getItem("token");
       setIsAuthenticated(!!token);
 
       const userData = localStorage.getItem("user");
+=======
+      const token = sessionStorage.getItem("token");
+      setIsAuthenticated(!!token);
+
+      const userData = sessionStorage.getItem("user");
+>>>>>>> 3d42156868fe9becd21f4348e4f5515f4d6b8990
       if (userData) {
         try {
           setUser(JSON.parse(userData));
@@ -47,8 +58,13 @@ export default function Navbar() {
   );
 
   const handleLogout = () => {
+<<<<<<< HEAD
     localStorage.removeItem("token");
     localStorage.removeItem("user");
+=======
+    sessionStorage.removeItem("token");
+    sessionStorage.removeItem("user");
+>>>>>>> 3d42156868fe9becd21f4348e4f5515f4d6b8990
     window.dispatchEvent(new Event("auth-change"));
     navigate("/");
   };
@@ -84,7 +100,11 @@ export default function Navbar() {
             {isAuthenticated ? (
               <>
                 <Link to="/profile" className="navbar-text text-decoration-none">
+<<<<<<< HEAD
                   👤 {user?.name || "User"}
+=======
+                  👤 {user?.displayName || user?.display_name || user?.name || "User"}
+>>>>>>> 3d42156868fe9becd21f4348e4f5515f4d6b8990
                 </Link>
                 <Link to="/submit" className="sg-btn-primary">
                   Submit Project

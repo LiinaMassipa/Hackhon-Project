@@ -1,4 +1,5 @@
 import { useState } from "react";
+<<<<<<< HEAD
 import { useNavigate } from "react-router-dom";
 
 export default function EditProfile() {
@@ -247,3 +248,8 @@ export default function EditProfile() {
     </div>
   );
 }
+=======
+import { Link } from "react-router-dom";
+import ProfileSettingsModal from "../components/ProfileSettingsModal";
+export default function EditProfile() { const [open, setOpen] = useState(true); return <div className="container py-5"><Link to="/profile" className="text-muted">← Back to profile</Link><h2 className="mt-3">Edit Profile</h2><p className="text-muted">Update your name, display name, photo and public profile details.</p><ProfileSettingsModal open={open} onClose={() => setOpen(false)} /><button className="btn btn-outline-primary" onClick={() => setOpen(true)}>Open profile editor</button></div>; }
+>>>>>>> 3d42156868fe9becd21f4348e4f5515f4d6b8990

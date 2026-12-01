@@ -36,6 +36,10 @@ const providers = {
             return {
                 email: p.email_verified ? p.email : null,
                 name: p.name || p.given_name || null,
+<<<<<<< HEAD
+=======
+                avatar: p.picture || null,
+>>>>>>> 3d42156868fe9becd21f4348e4f5515f4d6b8990
             };
         },
     },
@@ -63,7 +67,11 @@ const providers = {
             // Only trust an email GitHub has verified; prefer the primary one
             const verified = Array.isArray(emails) ? emails.filter((e) => e.verified) : [];
             const best = verified.find((e) => e.primary) || verified[0];
+<<<<<<< HEAD
             return { email: best ? best.email : null, name: u.name || u.login || null };
+=======
+            return { email: best ? best.email : null, name: u.name || u.login || null, avatar: u.avatar_url || null };
+>>>>>>> 3d42156868fe9becd21f4348e4f5515f4d6b8990
         },
     },
 };
@@ -146,7 +154,11 @@ Object.entries(providers).forEach(([key, p]) => {
             }
 
             // Find the user by email, or create one on first sign-in
+<<<<<<< HEAD
             let [rows] = await pool.query('SELECT id, name, email, role FROM users WHERE email = ?', [profile.email]);
+=======
+            let [rows] = await pool.query('SELECT id, name, display_name, email, avatar, bio, github, website, show_email, show_projects, role FROM users WHERE email = ?', [profile.email]);
+>>>>>>> 3d42156868fe9becd21f4348e4f5515f4d6b8990
             let user = rows[0];
 
             if (!user) {
@@ -155,10 +167,17 @@ Object.entries(providers).forEach(([key, p]) => {
                 const randomHash = await bcrypt.hash(crypto.randomBytes(32).toString('hex'), 10);
                 const name = (profile.name || profile.email.split('@')[0]).slice(0, 100);
                 const [result] = await pool.query(
+<<<<<<< HEAD
                     'INSERT INTO users (name, email, password_hash) VALUES (?, ?, ?)',
                     [name, profile.email, randomHash]
                 );
                 user = { id: result.insertId, name, email: profile.email, role: 'user' };
+=======
+                    'INSERT INTO users (name, display_name, email, password_hash, avatar) VALUES (?, ?, ?, ?, ?)',
+                    [name, name, profile.email, randomHash, profile.avatar || null]
+                );
+                user = { id: result.insertId, name, display_name: name, email: profile.email, avatar: profile.avatar || null, role: 'user' };
+>>>>>>> 3d42156868fe9becd21f4348e4f5515f4d6b8990
             }
 
             const token = jwt.sign({ id: user.id, email: user.email, role: user.role || 'user' }, JWT_SECRET, {
@@ -178,9 +197,16 @@ Object.entries(providers).forEach(([key, p]) => {
 // GET /api/auth/me — who is logged in? (used by the frontend after social sign-in)
 router.get('/me', verifyToken, async (req, res) => {
     try {
+<<<<<<< HEAD
         const [rows] = await pool.query('SELECT id, name, email, role FROM users WHERE id = ?', [req.user.id]);
         if (rows.length === 0) return res.status(404).json({ error: 'User not found.' });
         res.json({ user: rows[0] });
+=======
+        const [rows] = await pool.query('SELECT id, name, display_name, email, avatar, bio, github, website, show_email, show_projects, role FROM users WHERE id = ?', [req.user.id]);
+        if (rows.length === 0) return res.status(404).json({ error: 'User not found.' });
+        const u = rows[0];
+        res.json({ user: { ...u, fullName: u.name, displayName: u.display_name || u.name, showEmail: !!u.show_email, showProjects: u.show_projects !== 0 } });
+>>>>>>> 3d42156868fe9becd21f4348e4f5515f4d6b8990
     } catch (err) {
         res.status(500).json({ error: 'Server error loading your account.' });
     }
