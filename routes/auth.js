@@ -3,11 +3,9 @@ const router = express.Router();
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const pool = require('../db');
-<<<<<<< HEAD
-=======
 const verifyToken = require('../middleware/auth');
 const upload = require('../middleware/upload');
->>>>>>> 3d42156868fe9becd21f4348e4f5515f4d6b8990
+
 
 // POST /api/auth/register
 router.post('/register', async (req, res) => {
@@ -27,13 +25,9 @@ router.post('/register', async (req, res) => {
         const passwordHash = await bcrypt.hash(password, salt);
 
         const [result] = await pool.query(
-<<<<<<< HEAD
-            'INSERT INTO users (name, email, password_hash) VALUES (?, ?, ?)',
-            [name, email, passwordHash]
-=======
+
             'INSERT INTO users (name, display_name, email, password_hash) VALUES (?, ?, ?, ?)',
             [name, name, email, passwordHash]
->>>>>>> 3d42156868fe9becd21f4348e4f5515f4d6b8990
         );
 
         const token = jwt.sign(
@@ -44,11 +38,7 @@ router.post('/register', async (req, res) => {
 
         res.status(201).json({
             token,
-<<<<<<< HEAD
-            user: { id: result.insertId, name, email, role: 'user' }
-=======
             user: { id: result.insertId, name, fullName: name, displayName: name, email, role: 'user' }
->>>>>>> 3d42156868fe9becd21f4348e4f5515f4d6b8990
         });
     } catch (err) {
         res.status(500).json({ error: 'Server error during registration.' });
@@ -83,19 +73,13 @@ router.post('/login', async (req, res) => {
 
         res.json({
             token,
-<<<<<<< HEAD
-            user: { id: user.id, name: user.name, email: user.email, role: user.role }
-=======
             user: { id: user.id, name: user.name, fullName: user.name, displayName: user.display_name || user.name, email: user.email, avatar: user.avatar || null, bio: user.bio || '', github: user.github || '', website: user.website || '', showEmail: !!user.show_email, showProjects: user.show_projects !== 0, role: user.role }
->>>>>>> 3d42156868fe9becd21f4348e4f5515f4d6b8990
         });
     } catch (err) {
         res.status(500).json({ error: 'Server error during login.' });
     }
 });
 
-<<<<<<< HEAD
-=======
 // GET /api/auth/profile and PATCH /api/auth/profile
 router.get('/profile', verifyToken, async (req, res) => {
   try {
@@ -142,5 +126,4 @@ router.patch('/change-password', verifyToken, async (req, res) => {
   } catch (err) { console.error(err); res.status(500).json({ error: 'Could not update password.' }); }
 });
 
->>>>>>> 3d42156868fe9becd21f4348e4f5515f4d6b8990
 module.exports = router;

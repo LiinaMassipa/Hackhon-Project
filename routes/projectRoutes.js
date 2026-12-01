@@ -19,8 +19,6 @@ const {
 } = require("../controllers/projectController");
 
 // Public routes (Anyone can view)
-<<<<<<< HEAD
-=======
 // The static path must be registered before /:id.
 router.get("/my-projects", verifyToken, async (req, res) => {
   try {
@@ -32,9 +30,6 @@ router.get("/my-projects", verifyToken, async (req, res) => {
     res.json({ projects });
   } catch (err) { console.error(err); res.status(500).json({ message: "Failed to load your projects." }); }
 });
-
-
->>>>>>> 3d42156868fe9becd21f4348e4f5515f4d6b8990
 router.get("/", getProjects);
 router.get("/rankings", getProjectRankings);
 router.get("/categories", getCategories);
@@ -63,16 +58,13 @@ router.get("/:id/my-vote", verifyToken, async (req, res) => {
   }
 });
 
-<<<<<<< HEAD
-router.get("/:id", getProjectById);          // 👈 generic — comes after
-router.get("/:id/votes", getProjectVotes);
 
+router.get("/:id", getProjectById);          //  generic — comes after
+router.get("/:id/votes", getProjectVotes);
 // Protected routes (Require Authentication & File Handling)
 router.post("/", verifyToken, upload.single("image"), createProject);
 router.put("/:id", verifyToken, upload.single("image"), updateProject);
 router.delete("/:id", verifyToken, deleteProject);
 router.post("/:id/vote", verifyToken, voteForProject);
-=======
->>>>>>> 3d42156868fe9becd21f4348e4f5515f4d6b8990
 
 module.exports = router;

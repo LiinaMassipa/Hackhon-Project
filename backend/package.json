@@ -11,10 +11,7 @@
   "license": "ISC",
   "dependencies": {
     "bcryptjs": "^3.0.3",
-<<<<<<< HEAD
-=======
     "dotenv": "^17.4.2",
->>>>>>> 3d42156868fe9becd21f4348e4f5515f4d6b8990
     "express": "^5.2.1",
     "jsonwebtoken": "^9.0.3"
   }
