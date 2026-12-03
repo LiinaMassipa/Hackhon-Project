@@ -15,7 +15,8 @@ function isProtectedRoute(path, method) {
   return (
     path.includes("/vote") ||
     path.includes("/my-vote") ||
-    path.includes("/my-projects") || path === "/auth/me" || path === "/auth/profile"
+    path.includes("/my-projects") || path === "/auth/me" || path === "/auth/profile" ||
+    path.startsWith("/users")
   );
 }
 
@@ -105,4 +106,10 @@ export const authApi = {
   }),
   getProfile: () => request("/auth/profile", { method: "GET" }),
   changePassword: (payload) => request("/auth/change-password", { method: "PATCH", body: JSON.stringify(payload) }),
+};
+
+// Other members: search by name and view their public profile + projects (login required).
+export const usersApi = {
+  search: (q) => request(`/users/search?q=${encodeURIComponent(q)}`, { method: "GET" }),
+  get: (id) => request(`/users/${encodeURIComponent(id)}`, { method: "GET" }),
 };

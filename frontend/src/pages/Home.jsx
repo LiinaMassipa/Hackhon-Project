@@ -1,11 +1,13 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import ProjectCard from "../components/ProjectCard";
-import { LoadingGrid, ErrorState } from "../components/StateBlocks";
+import { LoadingGrid, EmptyState, ErrorState } from "../components/StateBlocks";
 import { projectsApi } from "../api/api";
 
 export default function Home() {
+  const navigate = useNavigate();
   const [projects, setProjects] = useState([]);
+  const [stats, setStats] = useState({ projects: 0, developers: 0, teams: 0, ratings: 0 });
   const [status, setStatus] = useState("loading");
 
   useEffect(() => {
@@ -18,6 +20,15 @@ export default function Home() {
         if (cancelled) return;
         const projectsArray = Array.isArray(data) ? data : (data.projects || []);
         setProjects(projectsArray.slice(0, 5));
+        // Real numbers from the data (these used to be hardcoded "10+" / "30+")
+        setStats({
+          projects: projectsArray.length,
+          developers: new Set(projectsArray.map((p) => p.user_id).filter(Boolean)).size,
+          teams: new Set(
+            projectsArray.map((p) => String(p.team_name || p.team || "").trim().toLowerCase()).filter(Boolean)
+          ).size,
+          ratings: projectsArray.reduce((sum, p) => sum + (Number(p.votes) || 0), 0),
+        });
         setStatus("ready");
       })
       .catch((err) => {
@@ -31,7 +42,8 @@ export default function Home() {
     };
   }, []);
 
-  const totalTeams = new Set(projects.map((p) => p.team_name || p.team)).size;
+  // Show a dash until the numbers have loaded, so "0" doesn't flash
+  const stat = (n) => (status === "ready" ? n : "–");
 
   return (
     <>
@@ -95,7 +107,15 @@ export default function Home() {
 
           {status === "loading" && <LoadingGrid count={5} />}
           {status === "error" && <ErrorState message="Couldn't load projects." />}
-          {status === "ready" && (
+          {status === "ready" && projects.length === 0 && (
+            <EmptyState
+              title="No projects yet"
+              message="Be the first to share what you built."
+              actionLabel="Submit your project"
+              onAction={() => navigate("/submit")}
+            />
+          )}
+          {status === "ready" && projects.length > 0 && (
             <div className="row g-4">
               {projects.map((p) => (
                 <div className="col-12 col-sm-6 col-lg-4 col-xl" key={p.id}>
@@ -112,7 +132,7 @@ export default function Home() {
                 <div className="sg-stat-icon" style={{ background: "#ede8ff", color: "var(--sg-accent)" }}>
                   <i className="bi bi-folder-fill"></i>
                 </div>
-                <h3 className="mb-0">10+</h3>
+                <h3 className="mb-0">{stat(stats.projects)}</h3>
                 <span className="text-muted">Projects</span>
               </div>
             </div>
@@ -121,7 +141,7 @@ export default function Home() {
                 <div className="sg-stat-icon" style={{ background: "#dcfce7", color: "#16a34a" }}>
                   <i className="bi bi-people-fill"></i>
                 </div>
-                <h3 className="mb-0">30+</h3>
+                <h3 className="mb-0">{stat(stats.developers)}</h3>
                 <span className="text-muted">Developers</span>
               </div>
             </div>
@@ -130,7 +150,7 @@ export default function Home() {
                 <div className="sg-stat-icon" style={{ background: "#dbeafe", color: "#2563eb" }}>
                   <i className="bi bi-star-fill"></i>
                 </div>
-                <h3 className="mb-0">10+</h3>
+                <h3 className="mb-0">{stat(stats.teams)}</h3>
                 <span className="text-muted">Teams</span>
               </div>
             </div>
@@ -139,8 +159,8 @@ export default function Home() {
                 <div className="sg-stat-icon" style={{ background: "#fee2e2", color: "#dc2626" }}>
                   <i className="bi bi-trophy-fill"></i>
                 </div>
-                <h3 className="mb-0">{totalTeams || 1}</h3>
-                <span className="text-muted">Community</span>
+                <h3 className="mb-0">{stat(stats.ratings)}</h3>
+                <span className="text-muted">Ratings</span>
               </div>
             </div>
           </div>

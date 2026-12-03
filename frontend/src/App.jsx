@@ -15,6 +15,8 @@ import AuthCallback from "./pages/AuthCallback";
 import Profile from "./pages/Profile";
 import EditProfile from "./pages/EditProfile";
 import MyProjects from "./pages/MyProjects";
+import People from "./pages/People";
+import UserProfile from "./pages/UserProfile";
 import AccountSettings from "./pages/AccountSettings";
 import NotFound from "./pages/NotFound";
 
@@ -64,6 +66,9 @@ export default function App() {
       </ProtectedRoute>
     }
   />
+
+  <Route path="/people" element={<ProtectedRoute><People /></ProtectedRoute>} />
+  <Route path="/users/:id" element={<ProtectedRoute><UserProfile /></ProtectedRoute>} />
 
   <Route path="/profile/projects" element={<ProtectedRoute><MyProjects /></ProtectedRoute>} />
   <Route path="/profile/account" element={<ProtectedRoute><AccountSettings /></ProtectedRoute>} />
