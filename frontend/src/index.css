@@ -656,3 +656,25 @@ a {
 .sg-social-btn .bi {
   font-size: 1.1rem;
 }
+
+/* ---------- Avatar (profile photo with initials fallback) ---------- */
+.sg-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--sg-accent);
+  color: var(--sg-white);
+  font-weight: 700;
+  line-height: 1;
+}
+
+.sg-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+

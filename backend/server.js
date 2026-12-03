@@ -8,6 +8,7 @@ const authRoutes = require('../routes/auth');
 const passwordResetRoutes = require('../routes/passwordReset');
 const oauthRoutes = require('../routes/oauth');
 const projectRoutes = require('../routes/projectRoutes');
+const userRoutes = require('../routes/users');
 
 const app = express();
 
@@ -27,6 +28,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api/auth', passwordResetRoutes);
 app.use('/api/auth', oauthRoutes);
 app.use('/api/projects', projectRoutes);
+app.use('/api/users', userRoutes);
 
 // 404 handler
 app.use((req, res) => {
