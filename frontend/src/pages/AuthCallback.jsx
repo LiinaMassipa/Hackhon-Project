@@ -1,4 +1,6 @@
+
 import { useEffect, useRef, useState } from "react";
+
 import { useNavigate, Link } from "react-router-dom";
 
 // Landing page after Google/GitHub sign-in. The backend redirects here with the
@@ -29,7 +31,6 @@ export default function AuthCallback() {
       .then(async (res) => {
         const data = await res.json();
         if (!res.ok || !data.user) throw new Error(data.error || "Sign-in failed.");
-
         sessionStorage.setItem("token", token);
         sessionStorage.setItem("user", JSON.stringify(data.user));
         window.dispatchEvent(new Event("auth-change"));

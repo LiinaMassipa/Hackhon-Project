@@ -72,7 +72,6 @@ export default function App() {
 
   <Route path="/profile/projects" element={<ProtectedRoute><MyProjects /></ProtectedRoute>} />
   <Route path="/profile/account" element={<ProtectedRoute><AccountSettings /></ProtectedRoute>} />
-
   {/* 404 */}
   <Route path="*" element={<NotFound />} />
 </Routes>  
