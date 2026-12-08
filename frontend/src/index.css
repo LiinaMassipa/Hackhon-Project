@@ -678,6 +678,7 @@ a {
   display: block;
 }
 
+<<<<<<< HEAD
 /* ---------- Home hero illustration ---------- */
 .sg-hero-illustration {
   transform: scale(.86);
@@ -709,3 +710,5 @@ a {
   .sg-hero-illustration .sg-float { animation: none; }
 }
 
+=======
+>>>>>>> origin/main

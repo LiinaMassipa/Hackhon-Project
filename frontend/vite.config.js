@@ -7,8 +7,10 @@ export default defineConfig({
     port: 5173,
     proxy: {
       // Lets the frontend call "/api/..." during dev without CORS headaches.
-      "/api": { target: "http://localhost:5000", changeOrigin: true },
-      "/uploads": { target: "http://localhost:5000", changeOrigin: true },
+      "/api": {
+        target: "http://localhost:5000",
+        changeOrigin: true,
+      },
     },
   },
 });

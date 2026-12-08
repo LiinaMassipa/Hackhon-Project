@@ -2,7 +2,10 @@ const express = require('express');
 const router = express.Router();
 const pool = require('../db');
 const verifyToken = require('../middleware/auth');
+<<<<<<< HEAD
 const { friendlyDbError } = require('../utils/dbErrors');
+=======
+>>>>>>> origin/main
 
 // Search people and view their public profile + projects.
 // Only logged-in users can use these endpoints, so the member list can't be scraped anonymously.
@@ -41,8 +44,12 @@ function safeUrl(value, { githubUser = false } = {}) {
   return null;
 }
 
+<<<<<<< HEAD
 // Escape LIKE wildcards so searching for "50%" or "a_b" matches literally
 // (backslash is MySQL's default LIKE escape character).
+=======
+// Escape LIKE wildcards so searching for "50%" or "a_b" matches literally.
+>>>>>>> origin/main
 const escapeLike = (s) => s.replace(/[\\%_]/g, '\\$&');
 
 // GET /api/users/search?q=ada
@@ -61,8 +68,13 @@ router.get('/search', async (req, res) => {
               u.show_projects,
               (SELECT COUNT(*) FROM projects p WHERE p.user_id = u.id) AS project_count
        FROM users u
+<<<<<<< HEAD
        WHERE ${PUBLIC_NAME} LIKE ?
        ORDER BY (${PUBLIC_NAME} LIKE ?) DESC, ${PUBLIC_NAME} ASC
+=======
+       WHERE ${PUBLIC_NAME} LIKE ? ESCAPE '\\\\'
+       ORDER BY (${PUBLIC_NAME} LIKE ? ESCAPE '\\\\') DESC, ${PUBLIC_NAME} ASC
+>>>>>>> origin/main
        LIMIT 20`,
       [`%${escapeLike(q)}%`, `${escapeLike(q)}%`]
     );
@@ -83,8 +95,13 @@ router.get('/search', async (req, res) => {
       }),
     });
   } catch (err) {
+<<<<<<< HEAD
     console.error('User search error:', err.code, err.message);
     res.status(500).json({ error: friendlyDbError(err, 'Could not search people right now.') });
+=======
+    console.error('User search error:', err.message);
+    res.status(500).json({ error: 'Could not search people right now.' });
+>>>>>>> origin/main
   }
 });
 
@@ -110,10 +127,16 @@ router.get('/:id', async (req, res) => {
                 COALESCE((SELECT COUNT(*) FROM votes v WHERE v.project_id = p.id), 0) AS votes,
                 COALESCE((SELECT AVG(v.score) FROM votes v WHERE v.project_id = p.id), p.rating, 0) AS rating
          FROM projects p
+<<<<<<< HEAD
          LEFT JOIN project_members pm ON pm.project_id = p.id
          WHERE p.user_id = ? OR pm.user_id = ?
          ORDER BY p.id DESC`,
         [id, id]
+=======
+         WHERE p.user_id = ?
+         ORDER BY p.id DESC`,
+        [id]
+>>>>>>> origin/main
       );
       projects = projectRows;
     }
@@ -134,8 +157,13 @@ router.get('/:id', async (req, res) => {
       projectsHidden,
     });
   } catch (err) {
+<<<<<<< HEAD
     console.error('Load public profile error:', err.code, err.message);
     res.status(500).json({ error: friendlyDbError(err, 'Could not load this profile.') });
+=======
+    console.error('Load public profile error:', err.message);
+    res.status(500).json({ error: 'Could not load this profile.' });
+>>>>>>> origin/main
   }
 });
 

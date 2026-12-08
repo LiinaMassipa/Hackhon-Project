@@ -9,8 +9,11 @@ const passwordResetRoutes = require('../routes/passwordReset');
 const oauthRoutes = require('../routes/oauth');
 const projectRoutes = require('../routes/projectRoutes');
 const userRoutes = require('../routes/users');
+<<<<<<< HEAD
 const pool = require('../db');
 const { ensureSchema } = require('../utils/schema');
+=======
+>>>>>>> origin/main
 
 const app = express();
 

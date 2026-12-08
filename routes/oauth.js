@@ -37,6 +37,7 @@ const providers = {
                 email: p.email_verified ? p.email : null,
                 name: p.name || p.given_name || null,
                 avatar: p.picture || null,
+
             };
         },
     },
@@ -65,6 +66,7 @@ const providers = {
             const verified = Array.isArray(emails) ? emails.filter((e) => e.verified) : [];
             const best = verified.find((e) => e.primary) || verified[0];
             return { email: best ? best.email : null, name: u.name || u.login || null, avatar: u.avatar_url || null };
+
         },
     },
 };
@@ -147,7 +149,9 @@ Object.entries(providers).forEach(([key, p]) => {
             }
 
             // Find the user by email, or create one on first sign-in
+
             let [rows] = await pool.query('SELECT id, name, display_name, email, avatar, bio, github, website, show_email, show_projects, role FROM users WHERE email = ?', [profile.email]);
+
             let user = rows[0];
 
             if (!user) {

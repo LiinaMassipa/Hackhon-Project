@@ -1,0 +1,30 @@
+* [33m59e25c2[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mmain[m[33m)[m Update Hackathon Showcase Gallery features
+[31m|[m * [33m00accf4[m[33m ([m[1;31morigin/main[m[33m, [m[1;31morigin/HEAD[m[33m)[m Update node.js.yml
+[31m|[m *   [33m5aaa2f0[m Merge pull request #10 from LiinaMassipa/feature/people-search-fresh-start
+[31m|[m [33m|[m[34m\[m  
+[31m|[m [33m|[m *   [33mef628a9[m[33m ([m[1;31morigin/feature/people-search-fresh-start[m[33m)[m Merge branch 'main' into feature/people-search-fresh-start
+[31m|[m [33m|[m [35m|[m[33m\[m  
+[31m|[m [33m|[m [35m|[m[33m/[m  
+[31m|[m [33m|[m[33m/[m[35m|[m   
+[31m|[m * [35m|[m [33m8f5a01d[m frontend merge conflicts resolved
+[31m|[m * [35m|[m [33m48645d3[m All merge confilcts have been resolved.
+[31m|[m * [35m|[m   [33m1667f41[m Merge remote main into local main
+[31m|[m [1;31m|[m[31m\[m [35m\[m  
+[31m|[m [1;31m|[m[31m/[m [35m/[m  
+[31m|[m[31m/[m[1;31m|[m [35m|[m   
+[31m|[m [1;31m|[m * [33m777148f[m Add people search and public profiles; remove seed data; add reset script
+[31m|[m [1;31m|[m[31m/[m  
+[31m|[m[31m/[m[1;31m|[m   
+* [1;31m|[m [33m3d42156[m Update profile settings and application functionality
+ [1;31m/[m  
+[1;31m|[m *   [33m9706084[m[33m ([m[1;31morigin/user-profile[m[33m)[m Merge branch 'main' into user-profile
+[1;31m|[m [1;33m|[m[1;31m\[m  
+[1;31m|[m [1;33m|[m[1;31m/[m  
+[1;31m|[m[1;31m/[m[1;33m|[m   
+* [1;33m|[m [33m8fe4280[m added the edit profile page and the profile settings modal.
+* [1;33m|[m   [33m38c0ede[m Merge pull request #9 from LiinaMassipa/forgot-password-social-login1
+[1;35m|[m[1;36m\[m [1;33m\[m  
+[1;35m|[m * [1;33m|[m [33md87bac1[m[33m ([m[1;31morigin/forgot-password-social-login1[m[33m)[m Add forgot password and Google/GitHub sign-in
+[1;35m|[m[1;35m/[m [1;33m/[m  
+* [1;33m|[m [33m9330db8[m[33m ([m[1;31morigin/forgot-password-social-login[m[33m)[m Update node.js.yml
+* [1;33m|[m [33m96b655f[m Sync root package-lock.json

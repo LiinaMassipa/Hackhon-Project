@@ -64,9 +64,11 @@ export default function App() {
   <Route path="/people" element={<ProtectedRoute><People /></ProtectedRoute>} />
   <Route path="/users/:id" element={<ProtectedRoute><UserProfile /></ProtectedRoute>} />
 
+  <Route path="/people" element={<ProtectedRoute><People /></ProtectedRoute>} />
+  <Route path="/users/:id" element={<ProtectedRoute><UserProfile /></ProtectedRoute>} />
+
   <Route path="/profile/projects" element={<ProtectedRoute><MyProjects /></ProtectedRoute>} />
   <Route path="/profile/account" element={<ProtectedRoute><AccountSettings /></ProtectedRoute>} />
-
   {/* 404 */}
   <Route path="*" element={<NotFound />} />
 </Routes>  

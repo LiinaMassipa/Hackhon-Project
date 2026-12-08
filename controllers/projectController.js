@@ -76,6 +76,7 @@ const createProject = async (req, res) => {
         const image = req.file ? `/uploads/${req.file.filename}` : (req.body.image || "");
 
         const [result] = await pool.query(
+
             `INSERT INTO projects (title, tagline, description, category, github_url, demo_url, image, team_name, tech, user_id) 
              VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
             [title, tagline || "", description, category, githubUrl || "", demoUrl || "", image, teamName || "", typeof tech === "string" ? tech : JSON.stringify(tech || []), req.user.id]
@@ -151,6 +152,7 @@ const updateProject = async (req, res) => {
         }
 
         const existing = rows[0];
+
         if (Number(existing.user_id) !== Number(req.user.id)) return res.status(403).json({ message: "You can only edit your own projects." });
         const title = req.body.title ?? existing.title;
         const description = req.body.description ?? existing.description;
@@ -203,8 +205,8 @@ const deleteProject = async (req, res) => {
         if (rows.length === 0) {
             return res.status(404).json({ message: "Project not found" });
         }
+        
         if (Number(rows[0].user_id) !== Number(req.user.id)) return res.status(403).json({ message: "You can only delete your own projects." });
-
         await pool.query("DELETE FROM projects WHERE id = ?", [id]);
         await pool.query("DELETE FROM project_members WHERE project_id = ?", [id]);
 

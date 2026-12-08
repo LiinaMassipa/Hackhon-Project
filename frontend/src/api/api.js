@@ -72,7 +72,6 @@ export const projectsApi = {
   get: (id) => request(`/projects/${id}`, { method: "GET" }),
   getMyVote: (id) => request(`/projects/${id}/my-vote`, { method: "GET" }),
   mine: () => request("/projects/my-projects", { method: "GET" }),
-
  rankings: () => request("/projects/rankings", { method: "GET" }),
 
   create: (payload) => {

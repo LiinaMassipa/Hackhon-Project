@@ -7,6 +7,7 @@ const verifyToken = require('../middleware/auth');
 const upload = require('../middleware/upload');
 const { friendlyDbError } = require('../utils/dbErrors');
 
+
 // POST /api/auth/register
 router.post('/register', async (req, res) => {
     const { name, email, password } = req.body;
@@ -25,6 +26,7 @@ router.post('/register', async (req, res) => {
         const passwordHash = await bcrypt.hash(password, salt);
 
         const [result] = await pool.query(
+
             'INSERT INTO users (name, display_name, email, password_hash) VALUES (?, ?, ?, ?)',
             [name, name, email, passwordHash]
         );
