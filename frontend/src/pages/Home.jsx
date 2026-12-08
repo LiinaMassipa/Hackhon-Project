@@ -1,10 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import ProjectCard from "../components/ProjectCard";
-<<<<<<< HEAD
 import HeroIllustration from "../components/HeroIllustration";
-=======
->>>>>>> origin/main
 import { LoadingGrid, EmptyState, ErrorState } from "../components/StateBlocks";
 import { projectsApi } from "../api/api";
 

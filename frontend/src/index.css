@@ -201,7 +201,7 @@ a {
     var(--sg-hero-to) 100%
   );
   color: var(--sg-text-dark);
-  padding: 2.5rem 0 3rem;
+  padding: 1.75rem 0 2rem;
   position: relative;
   overflow: hidden;
 }
@@ -678,7 +678,6 @@ a {
   display: block;
 }
 
-<<<<<<< HEAD
 /* ---------- Home hero illustration ---------- */
 .sg-hero-illustration {
   transform: scale(.86);
@@ -710,5 +709,3 @@ a {
   .sg-hero-illustration .sg-float { animation: none; }
 }
 
-=======
->>>>>>> origin/main

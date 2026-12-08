@@ -1,23 +1,20 @@
-<<<<<<< HEAD
+
 # Hackathon Showcase Gallery
-=======
-<<<<<<< HEAD
-Keep in mind the .env.example file is a blueprint for dev 2 to fill in their local credentials, ensuring no leaks of passwords on GitHub hehe.
 
-## auth.js file in the middleware folder
--Route Protection: Developer 2 can import and attach this middleware to protected API endpoints (POST /api/projects or POST /api/projects/:id/vote) to block unauthorized traffic.  
+Keep in mind the `.env.example` file is a blueprint for developers to fill in their local credentials, ensuring no passwords or private credentials are exposed on GitHub.
 
--User Context: Decoding the JWT attaches req.user (containing user id and role) directly to incoming HTTP requests, enabling Developer 2 to record who cast each vote or submitted each project.  
+## `auth.js` file in the middleware folder
 
-## auth.js file in the routes folder
-- Secure Password Storage: bcryptjs hashes raw passwords with salt rounds prior to persistence in MySQL, preventing plain-text password storage.  
+- **Route Protection:** The authentication middleware can be imported and attached to protected API endpoints (such as `POST /api/projects` or `POST /api/projects/:id/vote`) to block unauthorized requests.
+- **User Context:** Decoding the JWT attaches `req.user` (containing the user ID and role) directly to incoming HTTP requests. This allows developers to identify who submitted each project or cast each vote.
 
-- Stateless Auth Tokens: Successfully authenticating issues a 24-hour signed JSON Web Token (JWT). Developer 1 can store this token in frontend state or localStorage, and Developer 2 can verify it across protected endpoints. 
+## `auth.js` file in the routes folder
 
- + Complete Day 1 Hand-Off: With database connectivity, seed data, JWT middleware, and authentication routes established, Developer 2 can mount routes/auth.js into Express (app.use('/api/auth', authRoutes)) and begin building project submission and voting endpoints. 
-=======
-# ShowCase Gallery
->>>>>>> origin/main
+- **Secure Password Storage:** `bcryptjs` hashes passwords with salt rounds before they are stored in MySQL, preventing plain-text password storage.
+- **Stateless Authentication Tokens:** Successful authentication issues a signed 24-hour JSON Web Token (JWT). The frontend can store this token and send it with requests to protected backend endpoints.
+
+## Project overview
+
 
 Hackathon Showcase Gallery is a full-stack project showcase platform built for the Code Blossom hackathon. It gives developers and teams a place to publish projects, discover other submissions, explore the technologies used to build them, and rate projects shared by the community.
 
@@ -196,4 +193,3 @@ Multer stores images under `backend/uploads/`, and Express serves that directory
 - OWASP, [Email Validation and Verification Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Email_Validation_and_Verification_Cheat_Sheet.html).
 - OWASP, [Authentication Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html).
 - OWASP, [Web Security Testing Guide: Email Address Verification](https://owasp.org/www-project-web-security-testing-guide/latest/4-Web_Application_Security_Testing/03-Identity_Management/05-Email_Address_Verification/).
->>>>>>> 3d42156868fe9becd21f4348e4f5515f4d6b8990

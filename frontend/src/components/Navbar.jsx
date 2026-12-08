@@ -1,3 +1,4 @@
+
 import { NavLink, Link, useNavigate } from "react-router-dom";
 import { useState, useEffect } from "react";
 
@@ -40,7 +41,9 @@ export default function Navbar() {
     <NavLink
       to={to}
       end={to === "/"}
-      className={({ isActive }) => `nav-link px-2 ${isActive ? "active" : ""}`}
+      className={({ isActive }) =>
+        `nav-link px-2 ${isActive ? "active" : ""}`
+      }
     >
       {label}
     </NavLink>
@@ -57,7 +60,7 @@ export default function Navbar() {
     <nav className="navbar navbar-expand-lg sg-navbar sticky-top">
       <div className="container">
         <Link className="navbar-brand d-flex align-items-center gap-2" to="/">
-          Hackathon <span className="brand-accent">Showcase Gallery</span>
+          Hackathon Showcase Gallery
         </Link>
 
         <button
@@ -77,11 +80,9 @@ export default function Navbar() {
             <li className="nav-item">{navItem("/", "Home")}</li>
             <li className="nav-item">{navItem("/gallery", "Projects")}</li>
             <li className="nav-item">{navItem("/leaderboard", "Rankings")}</li>
-<<<<<<< HEAD
-            <li className="nav-item">{navItem("/people", "People")}</li>
-=======
-            {isAuthenticated && <li className="nav-item">{navItem("/people", "People")}</li>}
->>>>>>> origin/main
+            {isAuthenticated && (
+              <li className="nav-item">{navItem("/people", "People")}</li>
+            )}
           </ul>
 
           <div className="d-flex gap-2 align-items-center">
@@ -90,10 +91,15 @@ export default function Navbar() {
                 <Link to="/profile" className="navbar-text text-decoration-none">
                   👤 {user?.displayName || user?.display_name || user?.name || "User"}
                 </Link>
+
                 <Link to="/submit" className="sg-btn-primary">
                   Submit Project
                 </Link>
-                <button onClick={handleLogout} className="sg-btn-outline-danger">
+
+                <button
+                  onClick={handleLogout}
+                  className="sg-btn-outline-danger"
+                >
                   Logout
                 </button>
               </>
@@ -102,6 +108,7 @@ export default function Navbar() {
                 <Link to="/login" className="sg-btn-outline-primary">
                   Login
                 </Link>
+
                 <Link to="/register" className="sg-btn-primary">
                   Register
                 </Link>
