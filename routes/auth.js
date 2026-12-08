@@ -5,6 +5,7 @@ const jwt = require('jsonwebtoken');
 const pool = require('../db');
 const verifyToken = require('../middleware/auth');
 const upload = require('../middleware/upload');
+const { friendlyDbError } = require('../utils/dbErrors');
 
 // POST /api/auth/register
 router.post('/register', async (req, res) => {
@@ -88,7 +89,7 @@ router.get('/profile', verifyToken, async (req, res) => {
     if (!rows.length) return res.status(404).json({ error: 'User not found.' });
     const u = rows[0];
     res.json({ user: { id: u.id, fullName: u.name, name: u.name, displayName: u.display_name || u.name, email: u.email, avatar: u.avatar, bio: u.bio || '', github: u.github || '', website: u.website || '', showEmail: !!u.show_email, showProjects: u.show_projects !== 0, role: u.role } });
-  } catch (err) { console.error(err); res.status(500).json({ error: 'Could not load profile.' }); }
+  } catch (err) { console.error('Load profile error:', err.code, err.message); res.status(500).json({ error: friendlyDbError(err, 'Could not load profile.') }); }
 });
 
 router.patch('/profile', verifyToken, upload.single('avatar'), async (req, res) => {
@@ -105,7 +106,7 @@ router.patch('/profile', verifyToken, upload.single('avatar'), async (req, res) 
     const [rows] = await pool.query('SELECT id, name, display_name, email, avatar, bio, github, website, show_email, show_projects, role FROM users WHERE id = ?', [req.user.id]);
     const u = rows[0];
     res.json({ message: 'Profile updated successfully.', user: { id: u.id, name: u.name, fullName: u.name, displayName: u.display_name || u.name, email: u.email, avatar: u.avatar, bio: u.bio, github: u.github, website: u.website, showEmail: !!u.show_email, showProjects: !!u.show_projects, role: u.role } });
-  } catch (err) { console.error(err); res.status(500).json({ error: 'Could not update profile.' }); }
+  } catch (err) { console.error('Update profile error:', err.code, err.message); res.status(500).json({ error: friendlyDbError(err, 'Could not update profile.') }); }
 });
 
 

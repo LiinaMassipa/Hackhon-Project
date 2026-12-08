@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { projectsApi } from "../api/api";
+import { projectsApi, usersApi } from "../api/api";
 
 const CATEGORIES = ["Sustainability", "Education", "Health", "Finance", "Lifestyle", "General"];
 
@@ -22,6 +22,20 @@ export default function SubmitProject() {
   const [previewUrl, setPreviewUrl] = useState(null);
   const [errors, setErrors] = useState([]);
   const [status, setStatus] = useState("idle");
+  const [memberQuery, setMemberQuery] = useState("");
+  const [memberResults, setMemberResults] = useState([]);
+  const [selectedMembers, setSelectedMembers] = useState([]);
+  const [memberSearchError, setMemberSearchError] = useState("");
+
+  useEffect(() => {
+    const query = memberQuery.trim();
+    if (query.length < 2) { setMemberResults([]); setMemberSearchError(""); return; }
+    let active = true;
+    const timer = setTimeout(() => usersApi.search(query)
+      .then((data) => { if (active) setMemberResults((data.users || []).filter((u) => !u.isSelf && !selectedMembers.some((m) => m.id === u.id))); })
+      .catch((err) => { if (active) setMemberSearchError(err.message || "Could not search members."); }), 250);
+    return () => { active = false; clearTimeout(timer); };
+  }, [memberQuery, selectedMembers]);
 
   function update(field, value) {
     setForm((prev) => ({ ...prev, [field]: value }));
@@ -65,6 +79,7 @@ export default function SubmitProject() {
     formData.append("category", form.category);
     formData.append("githubUrl", form.github.trim());
     formData.append("demoUrl", form.demo.trim());
+    formData.append("memberIds", JSON.stringify(selectedMembers.map((member) => member.id)));
 
     const techArray = form.techInput
       .split(",")
@@ -232,6 +247,15 @@ export default function SubmitProject() {
                   ))}
                 </select>
               </div>
+            </div>
+
+            <div className="mb-3">
+              <label htmlFor="member-search" className="form-label">Add team members (optional)</label>
+              <input id="member-search" className="form-control" value={memberQuery} onChange={(e) => setMemberQuery(e.target.value)} placeholder="Search registered members by name…" autoComplete="off" />
+              <div className="form-text">Search by at least two characters, then select the people who worked on this project.</div>
+              {memberSearchError && <div className="text-danger small mt-1">{memberSearchError}</div>}
+              {memberResults.length > 0 && <div className="list-group mt-2">{memberResults.map((member) => <button type="button" key={member.id} className="list-group-item list-group-item-action d-flex justify-content-between align-items-center" onClick={() => { setSelectedMembers((prev) => [...prev, member]); setMemberQuery(""); setMemberResults([]); }}><span>{member.displayName}</span><span className="badge text-bg-primary">Add</span></button>)}</div>}
+              {selectedMembers.length > 0 && <div className="d-flex flex-wrap gap-2 mt-3">{selectedMembers.map((member) => <span key={member.id} className="badge rounded-pill text-bg-light border text-dark p-2">{member.displayName}<button type="button" className="btn-close ms-2" style={{ fontSize: ".55rem" }} aria-label={`Remove ${member.displayName}`} onClick={() => setSelectedMembers((prev) => prev.filter((m) => m.id !== member.id))} /></span>)}</div>}
             </div>
 
             <div className="mb-3">

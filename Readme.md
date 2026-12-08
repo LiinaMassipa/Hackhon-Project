@@ -1,6 +1,6 @@
-# ShowCase Gallery
+# Hackathon Showcase Gallery
 
-ShowCase Gallery is a full-stack project showcase platform built for the Code Blossom hackathon. It gives developers and teams a place to publish projects, discover other submissions, explore the technologies used to build them, and rate projects shared by the community.
+Hackathon Showcase Gallery is a full-stack project showcase platform built for the Code Blossom hackathon. It gives developers and teams a place to publish projects, discover other submissions, explore the technologies used to build them, and rate projects shared by the community.
 
 ## Project goals
 

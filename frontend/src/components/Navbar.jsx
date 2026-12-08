@@ -57,8 +57,7 @@ export default function Navbar() {
     <nav className="navbar navbar-expand-lg sg-navbar sticky-top">
       <div className="container">
         <Link className="navbar-brand d-flex align-items-center gap-2" to="/">
-          <span aria-hidden="true">🚀</span>
-          ShowCase <span className="brand-accent">Gallery</span>
+          Hackathon <span className="brand-accent">Showcase Gallery</span>
         </Link>
 
         <button
@@ -78,6 +77,7 @@ export default function Navbar() {
             <li className="nav-item">{navItem("/", "Home")}</li>
             <li className="nav-item">{navItem("/gallery", "Projects")}</li>
             <li className="nav-item">{navItem("/leaderboard", "Rankings")}</li>
+            <li className="nav-item">{navItem("/people", "People")}</li>
           </ul>
 
           <div className="d-flex gap-2 align-items-center">

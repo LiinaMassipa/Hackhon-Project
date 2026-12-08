@@ -1,7 +1,8 @@
 {
   "workspaces": ["backend", "frontend"],
   "scripts": {
-    "test": "npm run test --workspaces"
+    "test": "npm run test --workspaces",
+    "reset:projects": "node backend/scripts/reset-projects.js"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",

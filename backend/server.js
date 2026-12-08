@@ -8,6 +8,9 @@ const authRoutes = require('../routes/auth');
 const passwordResetRoutes = require('../routes/passwordReset');
 const oauthRoutes = require('../routes/oauth');
 const projectRoutes = require('../routes/projectRoutes');
+const userRoutes = require('../routes/users');
+const pool = require('../db');
+const { ensureSchema } = require('../utils/schema');
 
 const app = express();
 
@@ -27,6 +30,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api/auth', passwordResetRoutes);
 app.use('/api/auth', oauthRoutes);
 app.use('/api/projects', projectRoutes);
+app.use('/api/users', userRoutes);
 
 // 404 handler
 app.use((req, res) => {
@@ -45,4 +49,9 @@ app.use((err, req, res, next) => {
 });
 
 const PORT = process.env.PORT || 5000;
-app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
+// Add any missing database columns first, then start listening
+ensureSchema(pool)
+    .catch((err) => console.error('[schema] check failed:', err.message))
+    .finally(() => {
+        app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
+    });

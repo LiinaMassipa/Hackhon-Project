@@ -36,13 +36,13 @@ async function sendPasswordResetEmail(to, resetLink) {
     await transport.sendMail({
         from: process.env.MAIL_FROM || process.env.SMTP_USER,
         to,
-        subject: 'Reset your ShowCase Gallery password',
+        subject: 'Reset your Hackathon Showcase Gallery password',
         text:
-            `We received a request to reset your ShowCase Gallery password.\n\n` +
+            `We received a request to reset your Hackathon Showcase Gallery password.\n\n` +
             `Open this link to choose a new one (valid for 1 hour):\n${resetLink}\n\n` +
             `If you didn't ask for this, you can ignore this email. Your password won't change.`,
         html:
-            `<p>We received a request to reset your ShowCase Gallery password.</p>` +
+            `<p>We received a request to reset your Hackathon Showcase Gallery password.</p>` +
             `<p><a href="${resetLink}">Choose a new password</a> (valid for 1 hour)</p>` +
             `<p style="color:#6b6b8d">If you didn't ask for this, you can ignore this email. ` +
             `Your password won't change.</p>`,

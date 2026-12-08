@@ -1,5 +1,5 @@
 /* ==========================================================================
-   ShowCase Gallery — design tokens
+   Hackathon Showcase Gallery — design tokens
    Light theme: soft lavender hero, off-white sections, playful accents.
    ========================================================================== */
 
@@ -201,13 +201,13 @@ a {
     var(--sg-hero-to) 100%
   );
   color: var(--sg-text-dark);
-  padding: 5rem 0 6rem;
+  padding: 2.5rem 0 3rem;
   position: relative;
   overflow: hidden;
 }
 
 .sg-hero h1 {
-  font-size: 2.9rem;
+  font-size: 2.45rem;
   line-height: 1.15;
   font-weight: 800;
   letter-spacing: -0.02em;
@@ -594,7 +594,7 @@ a {
 
 @media (max-width: 767px) {
   .sg-hero h1 { font-size: 2.1rem; }
-  .sg-hero { padding: 3rem 0 4rem; text-align: center; }
+  .sg-hero { padding: 1.75rem 0 2.25rem; text-align: center; }
   .sg-hero p.lead { margin-left: auto; margin-right: auto; }
 
   .sg-project-thumb,
@@ -656,3 +656,56 @@ a {
 .sg-social-btn .bi {
   font-size: 1.1rem;
 }
+
+/* ---------- Avatar (profile photo with initials fallback) ---------- */
+.sg-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--sg-accent);
+  color: var(--sg-white);
+  font-weight: 700;
+  line-height: 1;
+}
+
+.sg-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* ---------- Home hero illustration ---------- */
+.sg-hero-illustration {
+  transform: scale(.86);
+  transform-origin: center;
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 560px;
+  margin-left: auto;
+}
+
+.sg-hero-illustration .sg-float {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: sg-float 6s ease-in-out infinite;
+}
+
+.sg-hero-illustration .sg-float-slow {
+  animation-duration: 8s;
+  animation-delay: -2s;
+}
+
+@keyframes sg-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sg-hero-illustration .sg-float { animation: none; }
+}
+

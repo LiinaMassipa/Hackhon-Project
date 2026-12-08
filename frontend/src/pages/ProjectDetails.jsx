@@ -118,9 +118,19 @@ export default function ProjectDetails() {
   const rawImage = project.image || project.image_url;
   const imageUrl = getAssetUrl(rawImage);
 
-  // Links (DB uses github_url, demo_url)
-  const githubUrl = project.github_url || project.github;
-  const demoUrl = project.demo_url || project.demo;
+  // Links (DB uses github_url, demo_url). Only http(s) links are ever rendered as clickable.
+  const safeLink = (u) => (/^https?:\/\//i.test(String(u || "").trim()) ? String(u).trim() : null);
+  const githubUrl = safeLink(project.github_url || project.github);
+  const demoUrl = safeLink(project.demo_url || project.demo);
+
+  // The project's owner gets an Edit button
+  let viewerId = null;
+  try {
+    viewerId = Number(JSON.parse(sessionStorage.getItem("user") || "{}").id) || null;
+  } catch {
+    viewerId = null;
+  }
+  const isOwner = viewerId !== null && Number(project.user_id) === viewerId;
 
   return (
     <section className="container my-5">
@@ -152,7 +162,14 @@ export default function ProjectDetails() {
             </div>
           )}
 
-          <h1>{name}</h1>
+          <div className="d-flex justify-content-between align-items-start gap-3 flex-wrap">
+            <h1>{name}</h1>
+            {isOwner && (
+              <Link to={`/projects/${project.id}/edit`} className="btn btn-outline-primary btn-sm">
+                <i className="bi bi-pencil me-1"></i>Edit project
+              </Link>
+            )}
+          </div>
           {tagline && <p className="lead text-muted">{tagline}</p>}
 
           <div className="mb-3">

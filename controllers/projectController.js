@@ -1,4 +1,18 @@
 const pool = require("../db");
+const { friendlyDbError } = require("../utils/dbErrors");
+
+// Links typed by users end up as clickable <a href> on other people's screens, so only
+// ever store http(s) URLs (never "javascript:" and friends). Empty is allowed.
+const isValidLink = (value) => {
+  const v = String(value || "").trim();
+  if (!v) return true;
+  try {
+    const u = new URL(v);
+    return u.protocol === "http:" || u.protocol === "https:";
+  } catch {
+    return false;
+  }
+};
 
 const getProjects = async (req, res) => {
   try {
@@ -44,11 +58,19 @@ const getProjects = async (req, res) => {
 const createProject = async (req, res) => {
     try {
         const { title, description, category, githubUrl, demoUrl, teamName, tagline, tech } = req.body;
+        let memberIds = req.body.memberIds || [];
+        if (typeof memberIds === "string") { try { memberIds = JSON.parse(memberIds); } catch { memberIds = []; } }
+        if (!Array.isArray(memberIds)) memberIds = [];
+        memberIds = [...new Set(memberIds.map(Number).filter((id) => Number.isInteger(id) && id > 0 && id !== Number(req.user.id)))];
 
         if (!title || !description || !category) {
             return res.status(400).json({
                 message: "Title, description and category are required"
             });
+        }
+
+        if (!isValidLink(githubUrl) || !isValidLink(demoUrl)) {
+            return res.status(400).json({ error: "GitHub and demo links must start with http:// or https://" });
         }
 
         const image = req.file ? `/uploads/${req.file.filename}` : (req.body.image || "");
@@ -59,6 +81,19 @@ const createProject = async (req, res) => {
             [title, tagline || "", description, category, githubUrl || "", demoUrl || "", image, teamName || "", typeof tech === "string" ? tech : JSON.stringify(tech || []), req.user.id]
         );
 
+        if (memberIds.length) {
+            const [registered] = await pool.query(
+                `SELECT id FROM users WHERE id IN (${memberIds.map(() => "?").join(",")})`, memberIds
+            );
+            const validIds = registered.map((row) => Number(row.id));
+            if (validIds.length) {
+                const placeholders = validIds.map(() => "(?, ?)").join(",");
+                const values = validIds.flatMap((memberId) => [result.insertId, memberId]);
+                await pool.query(`INSERT IGNORE INTO project_members (project_id, user_id) VALUES ${placeholders}`, values);
+                memberIds = validIds;
+            } else memberIds = [];
+        }
+
         res.status(201).json({
             id: result.insertId,
             title,
@@ -68,11 +103,12 @@ const createProject = async (req, res) => {
             category,
             githubUrl: githubUrl || "",
             demoUrl: demoUrl || "",
-            image
+            image,
+            memberIds
         });
     } catch (err) {
-        console.error(err);
-        res.status(500).json({ message: "Failed to create project" });
+        console.error("Create project error:", err.code, err.message);
+        res.status(500).json({ error: friendlyDbError(err, "Failed to create project") });
     }
 };
 
@@ -122,19 +158,40 @@ const updateProject = async (req, res) => {
         const githubUrl = req.body.githubUrl ?? existing.github_url;
         const demoUrl = req.body.demoUrl ?? existing.demo_url;
         const tagline = req.body.tagline ?? existing.tagline;
+        const teamName = req.body.teamName ?? existing.team_name;
         const tech = req.body.tech ?? existing.tech;
 
-        const image = req.file ? `/uploads/${req.file.filename}` : existing.image;
+        if (!String(title).trim() || !String(description).trim() || !String(category).trim()) {
+            return res.status(400).json({ error: "Title, description and category can't be empty." });
+        }
+        if (!isValidLink(githubUrl) || !isValidLink(demoUrl)) {
+            return res.status(400).json({ error: "GitHub and demo links must start with http:// or https://" });
+        }
 
+        const image = req.file ? `/uploads/${req.file.filename}` : existing.image;
+        const techJson = typeof tech === "string" ? tech : JSON.stringify(tech || []);
+
+        // team_name was missing from this UPDATE before, so editing the team name never saved
         await pool.query(
-            `UPDATE projects SET title=?, tagline=?, description=?, category=?, github_url=?, demo_url=?, image=?, tech=? WHERE id=?`,
-            [title, tagline, description, category, githubUrl, demoUrl, image, typeof tech === "string" ? tech : JSON.stringify(tech || []), id]
+            `UPDATE projects SET title=?, tagline=?, description=?, category=?, team_name=?, github_url=?, demo_url=?, image=?, tech=? WHERE id=?`,
+            [String(title).trim(), tagline, String(description).trim(), category, teamName, githubUrl, demoUrl, image, techJson, id]
         );
 
-        res.json({ id, title, description, category, githubUrl, demoUrl, image });
+        res.json({
+            id,
+            title: String(title).trim(),
+            tagline,
+            description: String(description).trim(),
+            category,
+            teamName,
+            githubUrl,
+            demoUrl,
+            image,
+            tech: techJson
+        });
     } catch (err) {
-        console.error(err);
-        res.status(500).json({ message: "Failed to update project" });
+        console.error("Update project error:", err.code, err.message);
+        res.status(500).json({ error: friendlyDbError(err, "Failed to update project") });
     }
 };
 
@@ -149,6 +206,7 @@ const deleteProject = async (req, res) => {
         if (Number(rows[0].user_id) !== Number(req.user.id)) return res.status(403).json({ message: "You can only delete your own projects." });
 
         await pool.query("DELETE FROM projects WHERE id = ?", [id]);
+        await pool.query("DELETE FROM project_members WHERE project_id = ?", [id]);
 
         res.json({
             message: "Project deleted successfully",

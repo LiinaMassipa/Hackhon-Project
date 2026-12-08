@@ -6,6 +6,7 @@ import Home from "./pages/Home";
 import Gallery from "./pages/Gallery";
 import ProjectDetails from "./pages/ProjectDetails";
 import SubmitProject from "./pages/SubmitProject";
+import EditProject from "./pages/EditProject";
 import Leaderboard from "./pages/Leaderboard";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
@@ -13,8 +14,9 @@ import ForgotPassword from "./pages/ForgotPassword";
 import ResetPassword from "./pages/ResetPassword";
 import AuthCallback from "./pages/AuthCallback";
 import Profile from "./pages/Profile";
-import EditProfile from "./pages/EditProfile";
 import MyProjects from "./pages/MyProjects";
+import People from "./pages/People";
+import UserProfile from "./pages/UserProfile";
 import AccountSettings from "./pages/AccountSettings";
 import NotFound from "./pages/NotFound";
 
@@ -56,14 +58,11 @@ export default function App() {
   }
 />
 
-  <Route
-    path="/profile/edit"
-    element={
-      <ProtectedRoute>
-        <EditProfile />
-      </ProtectedRoute>
-    }
-  />
+  <Route path="/profile/edit" element={<Navigate to="/profile" replace />} />
+
+  <Route path="/projects/:id/edit" element={<ProtectedRoute><EditProject /></ProtectedRoute>} />
+  <Route path="/people" element={<ProtectedRoute><People /></ProtectedRoute>} />
+  <Route path="/users/:id" element={<ProtectedRoute><UserProfile /></ProtectedRoute>} />
 
   <Route path="/profile/projects" element={<ProtectedRoute><MyProjects /></ProtectedRoute>} />
   <Route path="/profile/account" element={<ProtectedRoute><AccountSettings /></ProtectedRoute>} />

@@ -1,7 +1,7 @@
 {
   "name": "showcase-gallery-frontend",
   "version": "1.0.0",
-  "description": "ShowCase Gallery — frontend for the hackathon project showcase.",
+  "description": "Hackathon Showcase Gallery — frontend for the hackathon project showcase.",
   "type": "module",
   "scripts": {
     "dev": "vite",

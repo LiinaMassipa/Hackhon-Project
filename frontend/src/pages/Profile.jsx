@@ -24,12 +24,12 @@ export default function Profile() {
       </div>
       <div className="row g-4">
         <div className="col-md-7"><div className="card shadow-sm h-100"><div className="card-body">
-          <h4 className="mb-2">📁 My Projects</h4><p className="text-muted">View and manage the projects you have submitted to ShowCase Gallery.</p>
+          <h4 className="mb-2">📁 My Projects</h4><p className="text-muted">View projects you submitted or that teammates have shared with you.</p>
           <Link to="/profile/projects" className="btn btn-outline-primary">View My Projects</Link>
         </div></div></div>
         <div className="col-md-5"><div className="card shadow-sm h-100"><div className="card-body">
           <h4 className="mb-3">⚙️ Settings</h4>
-          <div className="list-group"><button className="list-group-item list-group-item-action" onClick={() => setShowSettings(true)}>Profile Settings</button><Link className="list-group-item list-group-item-action" to="/profile/account">Account Settings</Link></div>
+          <div className="list-group"><Link className="list-group-item list-group-item-action" to="/profile/account">Account Settings</Link></div>
         </div></div></div>
       </div>
     </div>

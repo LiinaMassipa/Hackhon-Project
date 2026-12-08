@@ -24,8 +24,10 @@ router.get("/my-projects", verifyToken, async (req, res) => {
   try {
     const [projects] = await pool.query(
       `SELECT p.*, COALESCE((SELECT COUNT(*) FROM votes v WHERE v.project_id = p.id), 0) AS votes,
-       COALESCE((SELECT AVG(v.score) FROM votes v WHERE v.project_id = p.id), p.rating, 0) AS rating
-       FROM projects p WHERE p.user_id = ? ORDER BY p.id DESC`, [req.user.id]
+       COALESCE((SELECT AVG(v.score) FROM votes v WHERE v.project_id = p.id), p.rating, 0) AS rating,
+       (p.user_id = ?) AS is_owner
+       FROM projects p LEFT JOIN project_members pm ON pm.project_id = p.id
+       WHERE p.user_id = ? OR pm.user_id = ? ORDER BY p.id DESC`, [req.user.id, req.user.id, req.user.id]
     );
     res.json({ projects });
   } catch (err) { console.error(err); res.status(500).json({ message: "Failed to load your projects." }); }
