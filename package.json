@@ -1,8 +1,16 @@
 {
-  "workspaces": ["backend", "frontend"],
+  "workspaces": [
+    "backend",
+    "frontend"
+  ],
   "scripts": {
+    "dev": "concurrently -k -n backend,frontend -c blue,green \"npm run dev:backend\" \"npm run dev:frontend\"",
+    "dev:backend": "node --watch backend/server.js",
+    "dev:frontend": "npm run dev --workspace frontend",
     "test": "npm run test --workspaces",
-    "reset:projects": "node backend/scripts/reset-projects.js"
+    "reset:projects": "node backend/scripts/reset-projects.js",
+    "build": "npm run build --workspace frontend",
+    "start": "node backend/server.js"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
@@ -13,5 +21,8 @@
     "multer": "^2.2.0",
     "mysql2": "^3.23.3",
     "nodemailer": "^10.6.1"
+  },
+  "devDependencies": {
+    "concurrently": "^10.1.0"
   }
 }
