@@ -1,12 +1,12 @@
-
 import { NavLink, Link, useNavigate } from "react-router-dom";
 import { useState, useEffect } from "react";
+import Avatar from "./Avatar";
 
 export default function Navbar() {
   const navigate = useNavigate();
   const [user, setUser] = useState(null);
   const [isAuthenticated, setIsAuthenticated] = useState(
-    !!sessionStorage.getItem("token")
+    !!sessionStorage.getItem("token"),
   );
 
   useEffect(() => {
@@ -41,9 +41,7 @@ export default function Navbar() {
     <NavLink
       to={to}
       end={to === "/"}
-      className={({ isActive }) =>
-        `nav-link px-2 ${isActive ? "active" : ""}`
-      }
+      className={({ isActive }) => `nav-link px-2 ${isActive ? "active" : ""}`}
     >
       {label}
     </NavLink>
@@ -80,16 +78,30 @@ export default function Navbar() {
             <li className="nav-item">{navItem("/", "Home")}</li>
             <li className="nav-item">{navItem("/gallery", "Projects")}</li>
             <li className="nav-item">{navItem("/leaderboard", "Rankings")}</li>
-            {isAuthenticated && (
-              <li className="nav-item">{navItem("/people", "People")}</li>
-            )}
+            <li className="nav-item">{navItem("/people", "People")}</li>
           </ul>
 
           <div className="d-flex gap-2 align-items-center">
             {isAuthenticated ? (
               <>
-                <Link to="/profile" className="navbar-text text-decoration-none">
-                  👤 {user?.displayName || user?.display_name || user?.name || "User"}
+                <Link
+                  to="/profile"
+                  className="navbar-text text-decoration-none d-flex align-items-center gap-2"
+                >
+                  <Avatar
+                    avatar={user?.avatar}
+                    name={
+                      user?.displayName ||
+                      user?.display_name ||
+                      user?.name ||
+                      "User"
+                    }
+                    size={32}
+                  />
+                  {user?.displayName ||
+                    user?.display_name ||
+                    user?.name ||
+                    "User"}
                 </Link>
 
                 <Link to="/submit" className="sg-btn-primary">
