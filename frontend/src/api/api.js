@@ -13,8 +13,8 @@ function isProtectedRoute(path, method) {
 
   // Protected GET routes
   return (
-    path.includes("/vote") ||
-    path.includes("/my-vote") ||
+    path.includes("/ratings") ||
+    path.includes("/my-rating") ||
     path.includes("/my-projects") || path === "/auth/me" || path === "/auth/profile" ||
     path.startsWith("/users")
   );
@@ -63,6 +63,7 @@ async function request(path, options = {}) {
 }
 
 export const projectsApi = {
+  homepage: () => request("/projects/homepage", { method: "GET" }),
   list: (params = {}) => {
     const query = new URLSearchParams(
       Object.fromEntries(Object.entries(params).filter(([, v]) => v))
@@ -70,7 +71,7 @@ export const projectsApi = {
     return request(`/projects${query ? `?${query}` : ""}`, { method: "GET" });
   },
   get: (id) => request(`/projects/${id}`, { method: "GET" }),
-  getMyVote: (id) => request(`/projects/${id}/my-vote`, { method: "GET" }),
+  getMyRating: (id) => request(`/projects/${id}/my-rating`, { method: "GET" }),
   mine: () => request("/projects/my-projects", { method: "GET" }),
  rankings: () => request("/projects/rankings", { method: "GET" }),
 
@@ -91,8 +92,8 @@ export const projectsApi = {
   },
 
   remove: (id) => request(`/projects/${id}`, { method: "DELETE" }),
-  vote: (id, rating) =>
-    request(`/projects/${id}/vote`, {
+  rate: (id, rating) =>
+    request(`/projects/${id}/ratings`, {
       method: "POST",
       body: JSON.stringify({ rating }),
     }),

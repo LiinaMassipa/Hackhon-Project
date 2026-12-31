@@ -14,7 +14,7 @@ function load() {
   projectsApi
     .rankings()
     .then((data) => {
-      // /rankings returns a raw array, already sorted by votes DESC
+      // /rankings returns projects sorted by average rating and rating count
       const list = Array.isArray(data) ? data : (data?.projects || []);
       setProjects(list);
       setStatus("ready");
@@ -35,7 +35,7 @@ function load() {
   return (
     <section className="container my-5">
       <h1 className="sg-section-title mb-1">🏆 Live Leaderboard</h1>
-      <p className="text-muted mb-4">Ranked by community votes — updates automatically.</p>
+      <p className="text-muted mb-4">Ranked by average star rating, then number of ratings — updates automatically.</p>
 
       {status === "loading" && <LoadingGrid count={5} />}
       {status === "error" && (
@@ -53,7 +53,7 @@ function load() {
           {projects.map((p, i) => {
             const name = p.title || p.name || "Untitled Project";
             const team = p.team_name || p.team || "Anonymous";
-            const votes = p.votes || 0;
+            const ratingCount = Number(p.rating_count ?? p.ratings_count ?? 0);
             const rating =
               typeof p.rating === "number"
                 ? p.rating.toFixed(1)
@@ -85,11 +85,8 @@ function load() {
                     <i className="bi bi-star-fill star me-1"></i>
                     {rating}
                   </span>
-                  <span
-                    className="fw-bold"
-                    style={{ color: "var(--sg-accent)" }}
-                  >
-                    {votes} {votes === 1 ? "vote" : "votes"}
+                  <span className="text-muted small">
+                    {ratingCount} {ratingCount === 1 ? "rating" : "ratings"}
                   </span>
                 </div>
               </Link>

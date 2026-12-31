@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { getAssetUrl } from "../api/assets";
 
@@ -15,68 +16,95 @@ function badgeClass(tech) {
   return BADGE_CLASS[tech.toLowerCase()] || "sg-badge-default";
 }
 
-export default function ProjectCard({ project = {} }) {
-  const title = project.title || project.name || "Untitled Project";
-  const tagline = project.tagline || project.description || "";
-  const rating = Number(project.rating || 0).toFixed(1);
-  const votes = project.votes || 0;
-
-  // Normalize tech stack (DB uses techInput, mock used tech)
-  let techList = [];
+function getTechList(project) {
   const rawTech = project.tech || project.techInput || project.tech_stack;
-  if (Array.isArray(rawTech)) {
-    techList = rawTech;
-  } else if (typeof rawTech === "string") {
+
+  if (Array.isArray(rawTech)) return rawTech;
+
+  if (typeof rawTech === "string") {
     try {
       const parsed = JSON.parse(rawTech);
-      techList = Array.isArray(parsed) ? parsed : [rawTech];
+      return Array.isArray(parsed) ? parsed : [rawTech];
     } catch {
-      techList = rawTech.split(",").map((t) => t.trim()).filter(Boolean);
+      return rawTech
+        .split(",")
+        .map((tech) => tech.trim())
+        .filter(Boolean);
     }
   }
 
-  // Image URL normalization
-  const rawImage = project.image || project.image_url;
-  const imageUrl = getAssetUrl(rawImage);
+  return [];
+}
 
-return (
-    <Link to={`/projects/${project.id || project._id}`} className="text-decoration-none">
+export default function ProjectCard({ project = {} }) {
+  const [imageError, setImageError] = useState(false);
+
+  const title = project.title || "Untitled Project";
+  const tagline = project.tagline || project.description || "";
+
+  const rating = Number(
+    project.rating ?? project.average_rating ?? project.real_rating ?? 0,
+  );
+
+  const ratingCount = Number(project.rating_count ?? project.ratings_count ?? 0);
+
+  const techList = getTechList(project);
+
+  const rawImage = project.image || project.image_url;
+  const imageUrl = rawImage ? getAssetUrl(rawImage) : "";
+
+  const projectId = project.id || project._id;
+
+  return (
+    <Link to={`/projects/${projectId}`} className="text-decoration-none">
       <div className="sg-project-card">
-        <div className={`sg-project-thumb ${imageUrl ? "has-image" : "no-image"}`}>
-          {imageUrl && (
+        {/* Project image and title */}
+        <div
+          className={`sg-project-thumb ${
+            imageUrl && !imageError ? "has-image" : "no-image"
+          }`}
+        >
+          {imageUrl && !imageError && (
             <img
               src={imageUrl}
-              alt={title}
+              alt={`${title} project`}
               className="sg-project-thumb-img"
-              onError={(e) => {
-                e.target.style.display = "none";
-                e.target.parentElement.classList.remove("has-image");
-                e.target.parentElement.classList.add("no-image");
-              }}
+              loading="lazy"
+              onError={() => setImageError(true)}
             />
           )}
+
           <div className="sg-project-thumb-overlay">
             <h3>{title}</h3>
           </div>
         </div>
 
+        {/* Project information */}
         <div className="sg-project-body">
           <p className="desc mb-2">{tagline}</p>
-          <div>
-            {techList.slice(0, 3).map((t, index) => (
-              <span key={index} className={`sg-badge ${badgeClass(t)}`}>
-                {t}
+
+          {/* Technologies */}
+          <div className="sg-project-tech">
+            {techList.slice(0, 3).map((tech, index) => (
+              <span
+                key={`${tech}-${index}`}
+                className={`sg-badge ${badgeClass(tech)}`}
+              >
+                {tech}
               </span>
             ))}
           </div>
+
+          {/* Star rating summary */}
           <div className="sg-meta">
-            <span>
+            <span title="Average star rating">
               <i className="bi bi-star-fill star me-1"></i>
-              {rating}
+              {rating.toFixed(1)}
             </span>
-            <span>
-              <i className="bi bi-eye me-1"></i>
-              {votes}
+
+            <span title="Number of ratings">
+              <i className="bi bi-people me-1"></i>
+              {ratingCount} {ratingCount === 1 ? "rating" : "ratings"}
             </span>
           </div>
         </div>

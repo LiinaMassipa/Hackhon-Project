@@ -77,9 +77,13 @@ router.get("/search", async (req, res) => {
       `SELECT u.id,
               ${PUBLIC_NAME} AS display_name,
               u.avatar,
+              CASE WHEN u.show_email = 1 THEN u.email ELSE NULL END AS public_email,
               u.bio,
               u.show_projects,
-              (SELECT COUNT(*) FROM projects p WHERE p.user_id = u.id) AS project_count
+              (SELECT COUNT(DISTINCT p.id) FROM projects p
+                WHERE p.user_id = u.id OR EXISTS (
+                  SELECT 1 FROM project_members pm WHERE pm.project_id = p.id AND pm.user_id = u.id
+                )) AS project_count
        FROM users u
        WHERE ${PUBLIC_NAME} LIKE ? ESCAPE '\\\\'
        ORDER BY (${PUBLIC_NAME} LIKE ? ESCAPE '\\\\') DESC, ${PUBLIC_NAME} ASC
@@ -94,6 +98,7 @@ router.get("/search", async (req, res) => {
         return {
           id: r.id,
           displayName: r.display_name,
+          email: req.user.id ? r.public_email || null : null,
           avatar: r.avatar || null,
           bio: r.bio || "",
           showProjects: !hidden,
@@ -141,7 +146,7 @@ router.get("/:id", async (req, res) => {
     if (!projectsHidden) {
       const [projectRows] = await pool.query(
         `SELECT DISTINCT p.*,
-                COALESCE((SELECT COUNT(*) FROM votes v WHERE v.project_id = p.id), 0) AS votes,
+                COALESCE((SELECT COUNT(*) FROM votes v WHERE v.project_id = p.id), 0) AS rating_count,
                 COALESCE((SELECT AVG(v.score) FROM votes v WHERE v.project_id = p.id), p.rating, 0) AS rating
          FROM projects p
          LEFT JOIN project_members pm ON pm.project_id = p.id

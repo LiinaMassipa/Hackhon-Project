@@ -6,6 +6,7 @@
 // end up missing - then saving a profile and searching people fail with a database error.
 const COLUMNS = [
   { table: 'users', column: 'display_name', ddl: 'VARCHAR(100) NULL' },
+  { table: 'users', column: 'email_verified', ddl: 'TINYINT(1) NOT NULL DEFAULT 1' },
   { table: 'users', column: 'avatar', ddl: 'VARCHAR(500) NULL' },
   { table: 'users', column: 'bio', ddl: 'VARCHAR(300) NULL' },
   { table: 'users', column: 'github', ddl: 'VARCHAR(255) NULL' },
@@ -45,6 +46,20 @@ async function ensureSchema(pool) {
       );
     }
   }
+
+  // Single-use tokens for signup verification and password-change confirmation.
+  try {
+    await pool.query(`CREATE TABLE IF NOT EXISTS account_verification_tokens (
+      id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+      user_id INT NOT NULL,
+      token_hash CHAR(64) NOT NULL UNIQUE,
+      purpose VARCHAR(40) NOT NULL,
+      pending_password_hash VARCHAR(255) NULL,
+      expires_at DATETIME NOT NULL,
+      created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      INDEX idx_account_verification_user (user_id)
+    ) ENGINE=InnoDB`);
+  } catch (err) { console.error('[schema] could not ensure account_verification_tokens table:', err.message); }
 
   // Persistent membership links allow projects to appear in every teammate's account.
   try {

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /*
- * Fresh start: deletes ALL projects (and their votes) from the database, plus the
+ * Fresh start: deletes ALL projects (and their star ratings) from the database, plus the
  * uploaded images that belonged to those projects. User accounts are NOT touched.
  *
  * Safe by default - it only PREVIEWS what would be deleted:
@@ -29,7 +29,7 @@ function uploadFileFor(value, uploadsDir) {
 
 async function run({ pool, uploadsDir = UPLOADS_DIR, confirm = false, keepFiles = false, log = console.log }) {
   const [[{ total: projectCount }]] = await pool.query('SELECT COUNT(*) AS total FROM projects');
-  const [[{ total: voteCount }]] = await pool.query('SELECT COUNT(*) AS total FROM votes');
+  const [[{ total: ratingCount }]] = await pool.query('SELECT COUNT(*) AS total FROM votes');
   const [projectImages] = await pool.query("SELECT image FROM projects WHERE image IS NOT NULL AND image <> ''");
   const [avatars] = await pool.query("SELECT avatar FROM users WHERE avatar IS NOT NULL AND avatar <> ''");
 
@@ -39,13 +39,13 @@ async function run({ pool, uploadsDir = UPLOADS_DIR, confirm = false, keepFiles 
     .filter((f) => !avatarFiles.has(f));
 
   log(`Projects to delete : ${projectCount}`);
-  log(`Votes to delete    : ${voteCount}`);
+  log(`Ratings to delete    : ${ratingCount}`);
   log(keepFiles ? 'Image files        : kept (--keep-files)' : `Image files        : ${files.length} (only those used by projects)`);
   log('Users/accounts     : not touched');
 
   if (!confirm) {
     log('\nPreview only - nothing was deleted. Re-run with --confirm to delete.');
-    return { deleted: false, projectCount, voteCount, files: files.length };
+    return { deleted: false, projectCount, ratingCount, files: files.length };
   }
 
   const conn = await pool.getConnection();
@@ -76,8 +76,8 @@ async function run({ pool, uploadsDir = UPLOADS_DIR, confirm = false, keepFiles 
     }
   }
 
-  log(`\nDone. Deleted ${projectCount} project(s), ${voteCount} vote(s)${keepFiles ? '' : `, ${removed} image file(s)`}.`);
-  return { deleted: true, projectCount, voteCount, files: removed };
+  log(`\nDone. Deleted ${projectCount} project(s), ${ratingCount} rating(s)${keepFiles ? '' : `, ${removed} image file(s)`}.`);
+  return { deleted: true, projectCount, ratingCount, files: removed };
 }
 
 module.exports = { run, uploadFileFor };

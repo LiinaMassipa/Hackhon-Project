@@ -7,8 +7,8 @@ const pool = require('../db');
 const verifyToken = require('../middleware/auth');
 
 const JWT_SECRET = process.env.JWT_SECRET || 'hackathon_secret_key';
-const FRONTEND_URL = process.env.FRONTEND_URL || 'http://localhost:5173';
-const BACKEND_URL = process.env.BACKEND_URL || 'http://localhost:5000';
+const FRONTEND_URL = (process.env.FRONTEND_URL || 'http://localhost:5173').replace(/\/+$/, '');
+const BACKEND_URL = (process.env.BACKEND_URL || 'http://localhost:5000').replace(/\/+$/, '');
 
 /*
  * "Log in with Google / GitHub" (OAuth 2.0 authorization-code flow):
@@ -105,7 +105,10 @@ Object.entries(providers).forEach(([key, p]) => {
             scope: p.scope,
             state,
         });
-        if (key === 'google') params.set('response_type', 'code');
+        if (key === 'google') {
+            params.set('response_type', 'code');
+            params.set('prompt', 'select_account');
+        }
 
         res.redirect(`${p.authorizeUrl}?${params.toString()}`);
     });
@@ -141,7 +144,7 @@ Object.entries(providers).forEach(([key, p]) => {
                 }).toString(),
             });
             const tokenData = await tokenRes.json();
-            if (!tokenData.access_token) throw new Error('No access token returned.');
+            if (!tokenRes.ok || !tokenData.access_token) throw new Error(tokenData.error_description || tokenData.error || 'No access token returned.');
 
             const profile = await p.fetchProfile(tokenData.access_token);
             if (!profile.email) {
@@ -153,6 +156,7 @@ Object.entries(providers).forEach(([key, p]) => {
             let [rows] = await pool.query('SELECT id, name, display_name, email, avatar, bio, github, website, show_email, show_projects, role FROM users WHERE email = ?', [profile.email]);
 
             let user = rows[0];
+            if (user) await pool.query('UPDATE users SET email_verified = 1 WHERE id = ?', [user.id]);
 
             if (!user) {
                 // Social accounts have no password, so store a random unguessable hash.
@@ -160,10 +164,15 @@ Object.entries(providers).forEach(([key, p]) => {
                 const randomHash = await bcrypt.hash(crypto.randomBytes(32).toString('hex'), 10);
                 const name = (profile.name || profile.email.split('@')[0]).slice(0, 100);
                 const [result] = await pool.query(
-                    'INSERT INTO users (name, display_name, email, password_hash, avatar) VALUES (?, ?, ?, ?, ?)',
+                    'INSERT INTO users (name, display_name, email, password_hash, avatar, email_verified) VALUES (?, ?, ?, ?, ?, 1)',
                     [name, name, profile.email, randomHash, profile.avatar || null]
                 );
                 user = { id: result.insertId, name, display_name: name, email: profile.email, avatar: profile.avatar || null, role: 'user' };
+            }
+
+            if (user && profile.avatar && !user.avatar) {
+                await pool.query('UPDATE users SET avatar = ? WHERE id = ?', [profile.avatar, user.id]);
+                user.avatar = profile.avatar;
             }
 
             const token = jwt.sign({ id: user.id, email: user.email, role: user.role || 'user' }, JWT_SECRET, {

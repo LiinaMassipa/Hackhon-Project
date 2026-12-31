@@ -3,6 +3,8 @@ import { useEffect, useRef, useState } from "react";
 
 import { useNavigate, Link } from "react-router-dom";
 
+const API_BASE = import.meta.env.VITE_API_BASE_URL || "/api";
+
 // Landing page after Google/GitHub sign-in. The backend redirects here with the
 // login token in the URL fragment (#token=...), e.g. /auth/callback#token=abc&next=/submit
 export default function AuthCallback() {
@@ -27,7 +29,7 @@ export default function AuthCallback() {
     }
 
     // Ask the server who this is, which also confirms the token works
-    fetch("/api/auth/me", { headers: { Authorization: `Bearer ${token}` } })
+    fetch(`${API_BASE}/auth/me`, { headers: { Authorization: `Bearer ${token}` } })
       .then(async (res) => {
         const data = await res.json();
         if (!res.ok || !data.user) throw new Error(data.error || "Sign-in failed.");

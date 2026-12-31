@@ -49,4 +49,25 @@ async function sendPasswordResetEmail(to, resetLink) {
     });
 }
 
-module.exports = { sendPasswordResetEmail };
+async function sendAccountVerificationEmail(to, verificationLink, purpose = 'signup') {
+    const transport = getTransporter();
+    const isPassword = purpose === 'password-change';
+    const subject = isPassword ? 'Confirm your password change' : 'Verify your Showcase Gallery email';
+    const action = isPassword ? 'Confirm password change' : 'Verify email address';
+    const explanation = isPassword
+        ? 'We received a request to change the password on your Showcase Gallery account.'
+        : 'Thanks for creating a Hackathon Showcase Gallery account. Please verify your email address to activate it.';
+    if (!transport) {
+        if (process.env.NODE_ENV === 'production') throw new Error('SMTP is not configured; cannot send verification email.');
+        console.log(`\n[mailer] SMTP not configured. ${action} link for ${to}:\n${verificationLink}\n`);
+        return;
+    }
+    await transport.sendMail({
+        from: process.env.MAIL_FROM || process.env.SMTP_USER,
+        to, subject,
+        text: `${explanation}\n\n${action}: ${verificationLink}\n\nThis link expires in 30 minutes. If you did not request this, ignore this email.`,
+        html: `<p>${explanation}</p><p><a href="${verificationLink}">${action}</a></p><p>This link expires in 30 minutes. If you did not request this, ignore this email.</p>`,
+    });
+}
+
+module.exports = { sendPasswordResetEmail, sendAccountVerificationEmail };

@@ -1,10 +1,12 @@
 import { useState } from "react";
 import { useNavigate, Link, useLocation, useSearchParams } from "react-router-dom";
 import SocialButtons from "../components/SocialButtons";
+const API_BASE = import.meta.env.VITE_API_BASE_URL || "/api";
 
 export default function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [searchParams] = useSearchParams();
   // Social sign-in failures arrive as /login?error=...
   const [error, setError] = useState(searchParams.get("error") || "");
@@ -19,7 +21,7 @@ export default function Login() {
     setLoading(true);
 
     try {
-      const response = await fetch("/api/auth/login", {
+      const response = await fetch(`${API_BASE}/auth/login`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, password }),
@@ -71,13 +73,10 @@ export default function Login() {
                 Forgot password?
               </Link>
             </div>
-            <input
-              type="password"
-              className="form-control"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-            />
+            <div className="input-group">
+              <input type={showPassword ? "text" : "password"} className="form-control" value={password} onChange={(e) => setPassword(e.target.value)} required autoComplete="current-password" />
+              <button type="button" className="btn btn-outline-secondary" onClick={() => setShowPassword(v => !v)} aria-label={showPassword ? "Hide password" : "Show password"}><i className={`bi ${showPassword ? "bi-eye-slash" : "bi-eye"}`} /></button>
+            </div>
           </div>
           <button
             type="submit"

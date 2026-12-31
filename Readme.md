@@ -5,8 +5,8 @@ Keep in mind the `.env.example` file is a blueprint for developers to fill in th
 
 ## `auth.js` file in the middleware folder
 
-- **Route Protection:** The authentication middleware can be imported and attached to protected API endpoints (such as `POST /api/projects` or `POST /api/projects/:id/vote`) to block unauthorized requests.
-- **User Context:** Decoding the JWT attaches `req.user` (containing the user ID and role) directly to incoming HTTP requests. This allows developers to identify who submitted each project or cast each vote.
+- **Route Protection:** The authentication middleware can be imported and attached to protected API endpoints (such as `POST /api/projects` or `POST /api/projects/:id/ratings`) to block unauthorized requests.
+- **User Context:** Decoding the JWT attaches `req.user` (containing the user ID and role) directly to incoming HTTP requests. This allows developers to identify who submitted each project or submit each star rating.
 
 ## `auth.js` file in the routes folder
 
@@ -35,13 +35,17 @@ Hackathon Showcase Gallery is a full-stack project showcase platform built for t
 - Project ratings and leaderboard/rankings.
 
 ### User accounts
-- Account registration and login with hashed passwords and JWT authentication.
+- Account registration with password confirmation, password visibility controls, hashed passwords, email verification and JWT authentication.
+- Password changes require a single-use email confirmation link.
+- User search and project team selection show email labels only when the account owner has enabled email visibility.
+- Project details link to the display-name profiles of all listed developers.
 - Google and GitHub OAuth sign-in when provider credentials are configured.
 - Password reset routes.
 - Profile photo upload, biography, GitHub and portfolio links.
-- Separate **Full Name** and **Display Name** fields. Full Name is the account holder's name; Display Name is the public-facing name used in the navbar and profile.
+- A single **Display Name** field is used during signup and profile editing. The legacy database `name` column is kept synchronized for compatibility.
 - Profile privacy preferences for showing an email address and public projects.
-- A personal **My Projects** page that lists submissions belonging to the signed-in user.
+- A personal **My Projects** page that lists projects owned by or shared with the signed-in user without duplicate rows.
+- Homepage metrics are calculated across the database; featured projects are ordered by average star rating, then number of ratings, then newest submission.
 
 ### Project submissions
 - Authenticated users can submit a project with a title, tagline, description, team, category, image, technology stack and optional links.
@@ -111,6 +115,11 @@ FRONTEND_URL=http://localhost:5173
 BACKEND_URL=http://localhost:5000
 GOOGLE_CLIENT_ID=
 GOOGLE_CLIENT_SECRET=
+SMTP_HOST=
+SMTP_PORT=587
+SMTP_USER=
+SMTP_PASS=
+MAIL_FROM=
 GITHUB_CLIENT_ID=
 GITHUB_CLIENT_SECRET=
 ```
@@ -118,9 +127,9 @@ GITHUB_CLIENT_SECRET=
 OAuth credentials are optional for local email/password development. Configure the provider callback URLs to point to `/api/auth/google/callback` and `/api/auth/github/callback` on the backend.
 
 ### 3. Prepare the database
-Create the MySQL database and the base tables used by the application (`users`, `projects`, and `votes`). Apply the schema update in `database/migrations/20261130_profile_and_project_ownership.sql` to add profile fields, project technology/tagline fields and project ownership. Run the migration once against the correct database before using the updated profile and My Projects features.
+Create the MySQL database and the base tables used by the application (`users`, `projects`, and the existing rating-storage table (`votes`)). Apply the migrations in `database/migrations/` to add profile fields, project technology/tagline fields, project ownership, team membership and email verification. The backend also checks for the required columns and token table at startup.
 
-The migration expects a MySQL version that supports `ADD COLUMN IF NOT EXISTS` (MySQL 8.0.29+). On an older version, check `INFORMATION_SCHEMA.COLUMNS` and add missing columns manually. The `idx_projects_user_id` index should only be created once.
+The backend startup check is designed to add missing columns and create supporting tables safely. If you apply SQL migrations manually, run each non-idempotent migration only once. The email-verification migration checks for its column before adding it.
 
 ### 4. Start the application
 From the repository root, run the backend and frontend in separate terminals:
@@ -142,6 +151,7 @@ Open `http://localhost:5173`. The Vite development server proxies `/api` and `/u
 |---|---|---|---|
 | POST | `/api/auth/register` | Register an account | Public |
 | POST | `/api/auth/login` | Sign in with email and password | Public |
+| POST | `/api/auth/verify-email` | Verify signup email or confirm a password change | Public (single-use token) |
 | GET | `/api/auth/me` | Return the authenticated account | Authenticated |
 | GET | `/api/auth/profile` | Load profile details | Authenticated |
 | PATCH | `/api/auth/profile` | Update profile and upload avatar | Authenticated |
@@ -151,7 +161,7 @@ Open `http://localhost:5173`. The Vite development server proxies `/api` and `/u
 | POST | `/api/projects` | Submit a project | Authenticated |
 | PUT | `/api/projects/:id` | Update an owned project | Authenticated + owner |
 | DELETE | `/api/projects/:id` | Delete an owned project | Authenticated + owner |
-| POST | `/api/projects/:id/vote` | Rate a project | Authenticated |
+| POST | `/api/projects/:id/ratings` | Submit or update a 1–5 star rating | Authenticated |
 
 Send the JWT as `Authorization: Bearer <token>` for protected API requests.
 

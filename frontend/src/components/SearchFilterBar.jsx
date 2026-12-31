@@ -10,7 +10,6 @@ const CATEGORIES = [
 const SORTS = [
   { value: "", label: "Featured" },
   { value: "rating", label: "Top Rated" },
-  { value: "votes", label: "Most Voted" },
   { value: "new", label: "Newest" },
 ];
 

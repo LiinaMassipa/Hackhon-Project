@@ -111,6 +111,7 @@ router.post('/reset-password', async (req, res) => {
         const salt = await bcrypt.genSalt(10);
         const newHash = await bcrypt.hash(password, salt);
         await pool.query('UPDATE users SET password_hash = ? WHERE id = ?', [newHash, user.id]);
+        await pool.query("DELETE FROM account_verification_tokens WHERE user_id = ? AND purpose = 'password-change'", [user.id]);
 
         res.json({ message: 'Password updated. You can now log in with your new password.' });
     } catch (err) {

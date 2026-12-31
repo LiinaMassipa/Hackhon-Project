@@ -68,7 +68,6 @@ export default function Gallery() {
     .filter((p) => !category || p.category === category)
     .sort((a, b) => {
       if (sort === "rating") return (b.rating || 0) - (a.rating || 0);
-      if (sort === "votes") return (b.votes || 0) - (a.votes || 0);
       if (sort === "new")
         return new Date(b.createdAt || b.created_at || 0) - new Date(a.createdAt || a.created_at || 0);
       return 0;

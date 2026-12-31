@@ -9,7 +9,7 @@ export default function ProjectDetails() {
   const [project, setProject] = useState(null);
   const [status, setStatus] = useState("loading");
   const [myRating, setMyRating] = useState(0);
-  const [voteState, setVoteState] = useState("idle");
+  const [ratingState, setRatingState] = useState("idle");
 
   useEffect(() => {
     let cancelled = false;
@@ -19,6 +19,7 @@ export default function ProjectDetails() {
       .get(id)
       .then((data) => {
         if (cancelled) return;
+
         const item = data?.project || data;
         setProject(item);
         setStatus("ready");
@@ -29,44 +30,43 @@ export default function ProjectDetails() {
         setStatus("error");
       });
 
-       // Check if the current user already voted
-  const token = sessionStorage.getItem("token");
-  if (token) {
-    projectsApi
-      .getMyVote(id)
-      .then((data) => {
-        if (cancelled) return;
-        if (data.voted) {
-          setMyRating(data.score);
-          setVoteState("done");
-        }
-      })
-      .catch(() => {
-        // Not logged in or no vote — ignore
-      });
-  }
+    // Check whether the current user has already rated this project
+    const token = sessionStorage.getItem("token");
+
+    if (token) {
+      projectsApi
+        .getMyRating(id)
+        .then((data) => {
+          if (cancelled) return;
+
+          if (data.rated) {
+            setMyRating(data.score);
+            setRatingState("done");
+          }
+        })
+        .catch(() => {});
+    }
 
     return () => {
       cancelled = true;
     };
   }, [id]);
 
-  async function handleVote(rating) {
+  async function handleRate(rating) {
     setMyRating(rating);
-    setVoteState("submitting");
+    setRatingState("submitting");
 
     try {
-      await projectsApi.vote(id, rating);
+      await projectsApi.rate(id, rating);
 
-      // Refetch the project so votes/rating come from the DB, not local math
       const fresh = await projectsApi.get(id);
       const updated = fresh?.project || fresh;
 
       setProject((prev) => ({ ...prev, ...updated }));
-      setVoteState("done");
+      setRatingState("done");
     } catch (err) {
-      console.error("Vote failed:", err);
-      setVoteState("error");
+      console.error("Rating failed:", err);
+      setRatingState("error");
     }
   }
 
@@ -91,18 +91,25 @@ export default function ProjectDetails() {
     );
   }
 
-  // Safe Property Extraction & Fallbacks
+  // Project information
   const name = project.title || project.name || "Untitled Project";
   const tagline = project.tagline || "";
   const description = project.description || "No description provided.";
-  const team = project.team_name || project.team || "Anonymous";
   const category = project.category || "General";
   const rating = Number(project.rating || 0).toFixed(1);
-  const votes = project.votes || 0;
+  const ratingCount = Number(project.rating_count ?? project.ratings_count ?? 0);
 
-  // Safe Tech Stack Normalization (DB uses techInput)
+  // Actual registered project owner and tagged members
+  const teamMembers = Array.isArray(project.developers)
+    ? project.developers.filter(
+        (developer) => developer.id && developer.displayName,
+      )
+    : [];
+
+  // Technology stack normalization
   let techList = [];
   const rawTech = project.tech || project.techInput || project.tech_stack;
+
   if (Array.isArray(rawTech)) {
     techList = rawTech;
   } else if (typeof rawTech === "string") {
@@ -110,36 +117,46 @@ export default function ProjectDetails() {
       const parsed = JSON.parse(rawTech);
       techList = Array.isArray(parsed) ? parsed : [rawTech];
     } catch {
-      techList = rawTech.split(",").map((t) => t.trim()).filter(Boolean);
+      techList = rawTech
+        .split(",")
+        .map((t) => t.trim())
+        .filter(Boolean);
     }
   }
 
-  // Image Normalization
+  // Project image
   const rawImage = project.image || project.image_url;
   const imageUrl = getAssetUrl(rawImage);
 
-  // Links (DB uses github_url, demo_url). Only http(s) links are ever rendered as clickable.
-  const safeLink = (u) => (/^https?:\/\//i.test(String(u || "").trim()) ? String(u).trim() : null);
+  // Safe external links
+  const safeLink = (url) =>
+    /^https?:\/\//i.test(String(url || "").trim()) ? String(url).trim() : null;
+
   const githubUrl = safeLink(project.github_url || project.github);
   const demoUrl = safeLink(project.demo_url || project.demo);
 
-  // The project's owner gets an Edit button
+  // Check project ownership
   let viewerId = null;
+
   try {
-    viewerId = Number(JSON.parse(sessionStorage.getItem("user") || "{}").id) || null;
+    viewerId =
+      Number(JSON.parse(sessionStorage.getItem("user") || "{}").id) || null;
   } catch {
     viewerId = null;
   }
+
   const isOwner = viewerId !== null && Number(project.user_id) === viewerId;
 
   return (
     <section className="container my-5">
       <Link to="/gallery" className="text-muted small d-inline-block mb-3">
-        <i className="bi bi-arrow-left me-1"></i> Back to Gallery
+        <i className="bi bi-arrow-left me-1"></i>
+        Back to Gallery
       </Link>
 
       <div className="row g-4">
         <div className="col-lg-8">
+          {/* Project image */}
           {imageUrl ? (
             <img
               src={imageUrl}
@@ -147,7 +164,8 @@ export default function ProjectDetails() {
               className="rounded-4 mb-4 w-100 object-fit-cover"
               style={{ maxHeight: 340 }}
               onError={(e) => {
-                e.target.src = "https://via.placeholder.com/800x400?text=Image+Unavailable";
+                e.target.src =
+                  "https://via.placeholder.com/800x400?text=Image+Unavailable";
               }}
             />
           ) : (
@@ -162,21 +180,51 @@ export default function ProjectDetails() {
             </div>
           )}
 
+          {/* Project title */}
           <div className="d-flex justify-content-between align-items-start gap-3 flex-wrap">
             <h1>{name}</h1>
+
             {isOwner && (
-              <Link to={`/projects/${project.id}/edit`} className="btn btn-outline-primary btn-sm">
-                <i className="bi bi-pencil me-1"></i>Edit project
+              <Link
+                to={`/projects/${project.id}/edit`}
+                className="btn btn-outline-primary btn-sm"
+              >
+                <i className="bi bi-pencil me-1"></i>
+                Edit project
               </Link>
             )}
           </div>
+
           {tagline && <p className="lead text-muted">{tagline}</p>}
 
+          {/* Developers */}
+          <div className="text-muted small mb-3">
+            <span className="me-1">Developed by:</span>
+
+            {teamMembers.length > 0 ? (
+              teamMembers.map((developer, index) => (
+                <span key={developer.id}>
+                  {index > 0 && <span className="me-1">, </span>}
+
+                  <Link
+                    to={`/users/${developer.id}`}
+                    className="fw-semibold text-decoration-none"
+                  >
+                    @{developer.displayName}
+                  </Link>
+                </span>
+              ))
+            ) : (
+              <span>Registered developers unavailable</span>
+            )}
+          </div>
+
+          {/* Technology stack */}
           <div className="mb-3">
             {techList.length > 0 ? (
-              techList.map((t, index) => (
+              techList.map((tech, index) => (
                 <span key={index} className="sg-badge sg-badge-default me-1">
-                  {t}
+                  {tech}
                 </span>
               ))
             ) : (
@@ -184,9 +232,12 @@ export default function ProjectDetails() {
             )}
           </div>
 
+          {/* Description */}
           <h5 className="mt-4">About this project</h5>
+
           <p style={{ whiteSpace: "pre-line" }}>{description}</p>
 
+          {/* External links */}
           <div className="d-flex gap-3 mt-4">
             {githubUrl && (
               <a
@@ -194,12 +245,16 @@ export default function ProjectDetails() {
                 target="_blank"
                 rel="noreferrer"
                 className="sg-btn-outline-light"
-                style={{ color: "var(--sg-text-dark)", borderColor: "#ddd" }}
+                style={{
+                  color: "var(--sg-text-dark)",
+                  borderColor: "#ddd",
+                }}
               >
                 <i className="bi bi-github me-2"></i>
                 GitHub
               </a>
             )}
+
             {demoUrl && (
               <a
                 href={demoUrl}
@@ -214,61 +269,113 @@ export default function ProjectDetails() {
           </div>
         </div>
 
+        {/* Project statistics */}
         <div className="col-lg-4">
           <div className="sg-form-card">
             <h5>Project Stats</h5>
-            <div className="d-flex justify-content-between py-2 border-bottom">
-              <span className="text-muted">Team</span>
-              <strong>{team}</strong>
+
+            {/* Actual registered team members */}
+            <div className="py-3 border-bottom">
+              <div className="d-flex justify-content-between align-items-center mb-2">
+                <span className="text-muted">
+                  <i className="bi bi-people me-2"></i>
+                  Team
+                </span>
+
+                <strong>{teamMembers.length}</strong>
+              </div>
+
+              {teamMembers.length > 0 ? (
+                <div className="d-flex flex-column gap-2">
+                  {teamMembers.map((developer) => (
+                    <div
+                      key={developer.id}
+                      className="d-flex align-items-center justify-content-between"
+                    >
+                      <Link
+                        to={`/users/${developer.id}`}
+                        className="text-decoration-none fw-semibold"
+                      >
+                        @{developer.displayName}
+                      </Link>
+
+                      <i className="bi bi-box-arrow-up-right text-muted small"></i>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <small className="text-muted">
+                  No registered team members found.
+                </small>
+              )}
             </div>
+
+            {/* Category */}
             <div className="d-flex justify-content-between py-2 border-bottom">
               <span className="text-muted">Category</span>
               <strong>{category}</strong>
             </div>
+
+            {/* Rating */}
             <div className="d-flex justify-content-between py-2 border-bottom">
               <span className="text-muted">Rating</span>
+
               <strong>
                 <i className="bi bi-star-fill star me-1"></i>
                 {rating}
               </strong>
             </div>
+
+            {/* Number of star ratings */}
             <div className="d-flex justify-content-between py-2">
-              <span className="text-muted">Votes</span>
-              <strong>{votes}</strong>
+              <span className="text-muted">Number of ratings</span>
+              <strong>{ratingCount}</strong>
             </div>
 
             <hr />
 
+            {/* Star rating */}
             <h6>Rate this project</h6>
+
             <div
               className="d-flex gap-1 mb-2"
               role="group"
-              aria-label="Rate this project"
+              aria-label="Choose a star rating for this project"
             >
               {[1, 2, 3, 4, 5].map((n) => (
                 <button
                   key={n}
                   type="button"
                   className="btn btn-sm p-1"
-                  onClick={() => handleVote(n)}
-                  disabled={voteState === "submitting"}
+                  onClick={() => handleRate(n)}
+                  disabled={ratingState === "submitting"}
                   aria-label={`Rate ${n} stars`}
                 >
                   <i
-                    className={`bi ${n <= myRating ? "bi-star-fill" : "bi-star"}`}
-                    style={{ color: "var(--sg-star)", fontSize: "1.2rem" }}
+                    className={`bi ${
+                      n <= myRating ? "bi-star-fill" : "bi-star"
+                    }`}
+                    style={{
+                      color: "var(--sg-star)",
+                      fontSize: "1.2rem",
+                    }}
                   ></i>
                 </button>
               ))}
             </div>
-            {voteState === "done" && myRating > 0 && (
+
+            {ratingState === "done" && myRating > 0 && (
               <p className="small text-success mb-0">
-                <i className="bi bi-check-circle me-1"></i> Your rating: {myRating} star{myRating !== 1 && "s"}
+                <i className="bi bi-check-circle me-1"></i>
+                Your rating: {myRating} star
+                {myRating !== 1 && "s"}
               </p>
             )}
-            {voteState === "error" && (
+
+            {ratingState === "error" && (
               <p className="small text-danger mb-0">
-                <i className="bi bi-exclamation-circle me-1"></i> Vote failed. Try again.
+                <i className="bi bi-exclamation-circle me-1"></i>
+                Could not save your rating. Please try again.
               </p>
             )}
           </div>

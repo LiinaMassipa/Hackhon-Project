@@ -8,7 +8,7 @@ export default defineConfig({
     proxy: {
       // Lets the frontend call "/api/..." during dev without CORS headaches.
       "/api": {
-        target: "http://localhost:5000",
+        target: "http://127.0.0.1:5000",
         changeOrigin: true,
       },
     },

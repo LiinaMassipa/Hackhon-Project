@@ -112,6 +112,7 @@ export default function People() {
                 <div className="flex-grow-1" style={{ minWidth: 0 }}>
                   <div className="fw-semibold">
                     {u.displayName}
+                    {u.email && <span className="badge rounded-pill text-bg-light border text-secondary ms-2">{u.email}</span>}
                     {u.isSelf && <span className="badge bg-secondary ms-2">You</span>}
                   </div>
                   {u.bio && <div className="text-muted small text-truncate">{u.bio}</div>}
